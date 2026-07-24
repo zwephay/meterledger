@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tachileik Township Electricity Committee — Meter Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Myanmar:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --page-bg:#efece3;
+    --card-bg:#fffdf8;
+    --card-bg-2:#fbf8f0;
+    --border:#e2dccb;
+    --border-soft:#ece7d9;
+    --text:#26241f;
+    --text-muted:#736c5c;
+    --text-faint:#a89f8b;
+
+    --green-1:#8fc169; --green-2:#5c9740; --green-bg:#eef4e6;
+    --pink-1:#d17cca;  --pink-2:#a24d9c;  --pink-bg:#f7ecf6;
+    --orange-1:#f0aa6e; --orange-2:#d47b39; --orange-bg:#fdf1e6;
+    --blue-1:#7ba0dc;  --blue-2:#3f5f9e;  --blue-bg:#e9f0fa;
+
+    --gold:#a9781f;
+    --gold-light:#cf9a34;
+    --red:#b3423f;
+    --green-text:#3f7a2c;
+    --radius:16px;
+    --radius-sm:10px;
+
+    --shadow-card:
+      0 1px 1px rgba(30,25,12,0.03),
+      0 6px 16px -8px rgba(30,25,12,0.10),
+      0 20px 40px -24px rgba(30,25,12,0.14);
+    --shadow-card-hover:
+      0 2px 4px rgba(30,25,12,0.05),
+      0 12px 24px -10px rgba(30,25,12,0.14),
+      0 28px 54px -22px rgba(30,25,12,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(900px 500px at 8% -6%, rgba(207,154,52,0.07), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(63,95,158,0.06), transparent 55%),
+      var(--page-bg);
+    color:var(--text);
+    font-family:'Noto Sans Myanmar',sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums;}
+  .serif{font-family:'Noto Serif Myanmar',serif;}
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px) scale(.985);} to{opacity:1; transform:translateY(0) scale(1);} }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  @keyframes drift{
+    0%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(24px,-28px) scale(1.1); }
+    100%{ transform:translate(0,0) scale(1); }
+  }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-8px); }
+    40%{ transform:translateX(7px); }
+    60%{ transform:translateX(-5px); }
+    80%{ transform:translateX(4px); }
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes pulseRing{
+    0%{ box-shadow:0 0 0 0 rgba(169,120,31,0.30); }
+    100%{ box-shadow:0 0 0 16px rgba(169,120,31,0); }
+  }
+  @keyframes drawLine{ to{ stroke-dashoffset:0; } }
+  @keyframes popDot{ from{ transform:scale(0); } to{ transform:scale(1); } }
+  @keyframes shine{ from{ transform:translateX(-120%) skewX(-15deg); } to{ transform:translateX(220%) skewX(-15deg); } }
+
+
+  #loginScreen{
+    position:fixed; inset:0; z-index:200;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(1200px 700px at 18% 12%, rgba(207,154,52,0.12), transparent 60%),
+      radial-gradient(900px 600px at 88% 88%, rgba(63,95,158,0.12), transparent 55%),
+      var(--page-bg);
+    padding:20px; transition:opacity .55s ease, visibility .55s ease;
+  }
+  #loginScreen.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .orb{ position:absolute; border-radius:50%; filter:blur(50px); opacity:.4; animation:drift 10s ease-in-out infinite; }
+  .orb1{ width:280px; height:280px; background:var(--gold-light); top:8%; left:8%; }
+  .orb2{ width:240px; height:240px; background:var(--blue-2); bottom:8%; right:10%; animation-delay:2.5s; }
+  .orb3{ width:180px; height:180px; background:var(--green-2); top:52%; left:68%; animation-delay:5s; }
+
+  .login-card{
+    position:relative; z-index:2; width:100%; max-width:390px;
+    background:var(--card-bg); border:1px solid var(--border); border-radius:20px;
+    padding:38px 32px 32px; text-align:center;
+    box-shadow:var(--shadow-card-hover);
+    animation:fadeUp .6s cubic-bezier(.16,.9,.2,1) both;
+  }
+  .login-mark{
+    width:62px; height:62px; margin:0 auto 18px; border-radius:18px;
+    background:linear-gradient(145deg, var(--gold-light), var(--gold));
+    display:flex; align-items:center; justify-content:center; font-size:27px; color:#fff;
+    box-shadow:0 8px 20px -6px rgba(169,120,31,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+    animation:pulseRing 2.6s ease-out infinite;
+  }
+  .login-card h1{ font-family:'Noto Serif Myanmar',serif; font-size:18px; margin:0 0 3px; color:var(--text); letter-spacing:.01em; }
+  .login-card .sub{ font-size:11.5px; color:var(--text-muted); margin-bottom:28px; letter-spacing:.03em; }
+
+  .pw-field{ position:relative; margin-bottom:14px; text-align:left; }
+  .pw-field input{
+    width:100%; background:var(--card-bg-2); border:1.5px solid var(--border); border-radius:11px;
+    color:var(--text); padding:13px 44px 13px 15px; font-size:15px; outline:none;
+    font-family:'IBM Plex Mono',monospace; transition:border-color .15s, box-shadow .15s;
+    box-shadow:inset 0 1px 3px rgba(30,25,12,0.04);
+  }
+  .pw-field input:focus{ border-color:var(--gold); box-shadow:inset 0 1px 3px rgba(30,25,12,0.04), 0 0 0 3px rgba(169,120,31,0.13); }
+  .pw-field .eye{
+    position:absolute; right:13px; top:50%; transform:translateY(-50%);
+    cursor:pointer; color:var(--text-faint); font-size:16px; user-select:none;
+  }
+  .pw-field .eye:hover{ color:var(--gold); }
+  .login-card.shake{ animation:shake .45s; }
+
+  #loginError{
+    font-size:12.5px; color:var(--red); min-height:16px; margin:-2px 0 12px; opacity:0; transition:opacity .2s;
+  }
+  #loginError.show{ opacity:1; }
+
+  .login-btn{
+    position:relative; overflow:hidden; width:100%;
+    background:linear-gradient(145deg, var(--gold-light), var(--gold)); color:#fff; border:none; border-radius:11px;
+    padding:13.5px; font-size:14.5px; font-weight:700; cursor:pointer; letter-spacing:.02em;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:filter .15s, transform .1s, box-shadow .2s;
+    box-shadow:0 6px 16px -6px rgba(169,120,31,0.55);
+  }
+  .login-btn:hover{ filter:brightness(1.06); box-shadow:0 10px 22px -6px rgba(169,120,31,0.6); }
+  .login-btn:active{ transform:scale(.98); }
+  .login-btn:disabled{ opacity:.6; cursor:default; }
+  .login-btn::after{
+    content:''; position:absolute; top:0; left:0; width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:translateX(-120%) skewX(-15deg);
+  }
+  .login-btn:hover::after{ animation:shine 1.1s ease; }
+  .spinner{
+    width:15px; height:15px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4); border-top-color:#fff;
+    animation:spin .7s linear infinite; display:none;
+  }
+  .login-btn.loading .spinner{ display:inline-block; }
+  .login-btn.loading .btn-label{ display:none; }
+
+  #app{ opacity:0; transition:opacity .5s ease; }
+  #app.show{ opacity:1; }
+
+  header.topbar{
+    background:linear-gradient(180deg, var(--card-bg), var(--card-bg-2));
+    border-bottom:1px solid var(--border);
+    padding:17px 18px;
+  }
+  .topbar-inner{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:14px;}
+  .brand{display:flex;flex-direction:column;flex:1;text-align:center;}
+  .brand .title{font-family:'Noto Serif Myanmar',serif; font-size:19px; font-weight:700; color:var(--text); letter-spacing:.01em;}
+  .brand .title-en{font-size:10.5px; color:var(--text-muted); margin-top:3px; letter-spacing:.09em; text-transform:uppercase;}
+
+  .icon-btn{
+    flex-shrink:0; width:37px; height:37px; border-radius:10px;
+    border:1px solid var(--border); background:var(--card-bg); color:var(--text-muted);
+    cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px;
+    transition:.15s; box-shadow:0 1px 2px rgba(30,25,12,0.04);
+  }
+  .icon-btn:hover{color:var(--red); border-color:var(--red); box-shadow:0 4px 10px -4px rgba(179,66,63,0.35);}
+
+  main{max-width:1040px; margin:0 auto; padding:22px 16px 0;}
+
+  .search-row{display:flex; gap:10px; margin-bottom:7px;}
+  .search-row input{
+    flex:1; min-width:0;
+    background:var(--card-bg); border:1.5px solid var(--border); border-radius:11px;
+    color:var(--text); padding:13px 15px; font-size:16px;
+    font-family:'IBM Plex Mono',monospace;
+    outline:none; transition:border-color .15s, box-shadow .15s;
+    box-shadow:inset 0 1px 3px rgba(30,25,12,0.03);
+  }
+  .search-row input::placeholder{color:var(--text-faint); font-family:'Noto Sans Myanmar';}
+  .search-row input:focus{border-color:var(--gold); box-shadow:inset 0 1px 3px rgba(30,25,12,0.03), 0 0 0 3px rgba(169,120,31,0.12);}
+  .search-row button{
+    position:relative; overflow:hidden;
+    background:linear-gradient(145deg, var(--gold-light), var(--gold)); border:none; border-radius:11px; padding:0 24px;
+    font-weight:700; font-size:14.5px; color:#fff; cursor:pointer; transition:.15s;
+    display:flex; align-items:center; gap:8px;
+    box-shadow:0 6px 16px -7px rgba(169,120,31,0.55);
+  }
+  .search-row button:hover{filter:brightness(1.07); transform:translateY(-1px);}
+  .search-row button:hover::after{ animation:shine 1s ease; }
+  .search-row button::after{
+    content:''; position:absolute; top:0; left:0; width:40%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:translateX(-120%) skewX(-15deg);
+  }
+  .search-row button:active{transform:translateY(0);}
+  .search-row button:disabled{opacity:.55; cursor:default; transform:none;}
+  .hint{font-size:12px; color:var(--text-faint); margin:0 0 22px 2px; transition:color .2s;}
+
+  .state-box{
+    background:var(--card-bg); border:1px dashed var(--border); border-radius:var(--radius);
+    padding:38px 20px; text-align:center; color:var(--text-muted); font-size:14px;
+    animation:fadeIn .3s ease;
+  }
+  .state-box.error{border-color:rgba(179,66,63,0.35); color:var(--red); background:#fbecea; animation:shake .4s;}
+  .state-box .big{font-size:15px; color:var(--text); font-weight:600; margin-bottom:4px;}
+
+  .result{display:none;}
+  .result.show{display:block;}
+
+  .layout-grid{
+    display:grid;
+    grid-template-columns: 1.05fr 1.35fr 1.05fr;
+    grid-template-areas:
+      "green   records debt"
+      "pink    graph   graph";
+    gap:18px;
+    align-items:start;
+    margin-bottom:24px;
+  }
+  .area-green{ grid-area:green; }
+  .area-records{ grid-area:records; }
+  .area-debt{ grid-area:debt; }
+  .area-pink{ grid-area:pink; }
+  .area-graph{ grid-area:graph; }
+  @media (max-width:860px){
+    .layout-grid{
+      grid-template-columns:1fr;
+      grid-template-areas:
+        "green"
+        "pink"
+        "records"
+        "debt"
+        "graph";
+    }
+  }
+  .left-col{display:flex; flex-direction:column; gap:18px;}
+
+  .panel{
+    border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;
+    background:var(--card-bg);
+    box-shadow:var(--shadow-card);
+    opacity:0; animation:fadeUp .55s cubic-bezier(.16,.9,.2,1) forwards;
+    transition:box-shadow .25s, transform .25s;
+  }
+  .panel:hover{ box-shadow:var(--shadow-card-hover); transform:translateY(-3px); }
+  .area-green{ animation-delay:.02s; }
+  .area-records{ animation-delay:.08s; }
+  .area-debt{ animation-delay:.14s; }
+  .area-pink{ animation-delay:.1s; }
+  .area-graph{ animation-delay:.2s; }
+
+  .panel-head{
+    position:relative; padding:13px 16px; font-family:'Noto Serif Myanmar',serif; font-weight:700; font-size:14.5px;
+    text-align:center; color:#fff; letter-spacing:.02em;
+    text-shadow:0 1px 2px rgba(0,0,0,0.15);
+  }
+  .panel-head::after{
+    content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,0.18), transparent 60%);
+    pointer-events:none;
+  }
+  .panel-body{padding:12px 16px 14px;}
+  .panel.green .panel-head{background:linear-gradient(135deg, var(--green-1), var(--green-2));}
+  .panel.green .panel-body{background:linear-gradient(180deg, var(--green-bg), var(--card-bg) 65%);}
+  .panel.pink .panel-head{background:linear-gradient(135deg, var(--pink-1), var(--pink-2));}
+  .panel.pink .panel-body{background:linear-gradient(180deg, var(--pink-bg), var(--card-bg) 65%);}
+  .panel.orange .panel-head{background:linear-gradient(135deg, var(--orange-1), var(--orange-2));}
+  .panel.blue .panel-head{background:linear-gradient(135deg, var(--blue-1), var(--blue-2));}
+
+  .kv{display:flex; justify-content:space-between; gap:10px; padding:7.5px 0; border-bottom:1px solid rgba(38,36,31,0.07);}
+  .kv:last-child{border-bottom:none;}
+  .kv .k{font-size:12.8px; color:var(--text-muted); flex-shrink:0;}
+  .kv .v{font-size:13.5px; font-weight:600; color:var(--text); font-family:'IBM Plex Mono',monospace; text-align:right; word-break:break-word;}
+  .kv .v.gold{color:var(--gold);}
+  .kv .v.red{color:var(--red);}
+  .kv .v.green{color:var(--green-text);}
+  .kv.code .v{font-size:17px; letter-spacing:.02em;}
+
+  .stat-strip{ display:flex; border-top:1px solid var(--border-soft); }
+  .stat-strip .stat{ flex:1; padding:11px 10px; text-align:center; border-right:1px solid var(--border-soft); }
+  .stat-strip .stat:last-child{ border-right:none; }
+  .stat-strip .stat .lbl{ font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-muted); margin-bottom:3px; font-weight:600; }
+  .stat-strip .stat .val{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:15px; color:var(--gold); }
+  .panel.orange .stat-strip{ background:linear-gradient(180deg, var(--orange-bg), var(--card-bg)); }
+
+  .table-scroll{max-height:260px; overflow-y:auto;}
+  .table-scroll::-webkit-scrollbar{width:7px;}
+  .table-scroll::-webkit-scrollbar-track{background:transparent;}
+  .table-scroll::-webkit-scrollbar-thumb{background:var(--border); border-radius:6px;}
+
+  table{width:100%; border-collapse:collapse; font-size:12.6px;}
+  thead th{
+    position:sticky; top:0; z-index:2;
+    color:#57534a; text-align:center;
+    font-weight:600; font-size:11px; letter-spacing:.03em;
+    padding:9px 8px; border-bottom:1px solid var(--border-soft);
+  }
+  .panel.orange thead th{background:var(--orange-bg);}
+  .panel.blue thead th{background:var(--blue-bg);}
+  tbody td{padding:7.5px 8px; border-bottom:1px solid rgba(38,36,31,0.05); font-family:'IBM Plex Mono',monospace; font-size:12.4px; color:var(--text); text-align:center;}
+  tbody td.label-cell{font-family:'Noto Sans Myanmar',sans-serif; color:var(--text-muted); font-size:12px;}
+  tbody tr{ transition:background .12s; }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:nth-child(even){background:rgba(38,36,31,0.015);}
+  tbody tr:hover{ background:rgba(169,120,31,0.07); }
+  .empty-cell{color:var(--text-faint);}
+
+  .chart-empty{ font-size:12px; color:var(--text-faint); text-align:center; padding:28px 0; }
+  svg.chart-svg{ width:100%; height:180px; overflow:visible; display:block; }
+  .chart-panel{ margin-top:0; }
+  .chart-panel .panel-body{ padding:16px 18px 18px; }
+  .chart-dot{ animation:popDot .3s cubic-bezier(.34,1.56,.64,1) backwards; cursor:pointer; }
+  .chart-dot:hover{ r:5.5; }
+  .chart-tick{ font-family:'IBM Plex Mono',monospace; font-size:9px; fill:var(--text-faint); }
+  .chart-line{ stroke-dasharray:1000; stroke-dashoffset:1000; animation:drawLine 1s cubic-bezier(.16,.9,.2,1) forwards; }
+
+
+  .tt{
+    position:absolute; pointer-events:none; background:#26241f; color:#fdf8ee;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; padding:5px 8px; border-radius:6px;
+    transform:translate(-50%,-130%); opacity:0; transition:opacity .1s; white-space:nowrap; z-index:5;
+    box-shadow:0 6px 16px rgba(0,0,0,0.25);
+  }
+  .tt.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+
+<div id="loginScreen">
+  <span class="orb orb1"></span>
+  <span class="orb orb2"></span>
+  <span class="orb orb3"></span>
+  <div class="login-card" id="loginCard">
+    <div class="login-mark">⚡</div>
+    <h1>Tachileik Township Electricity Committee</h1>
+    <div class="sub">Meter &amp; Ledger  ဝင်ရောက်ရန်</div>
+    <div class="pw-field">
+      <input id="pwInput" type="password" placeholder="Password ထည့်ပါ" autocomplete="off">
+      <span class="eye" id="eyeToggle">👁</span>
+    </div>
+    <div id="loginError"></div>
+    <button class="login-btn" id="loginBtn">
+      <span class="spinner"></span>
+      <span class="btn-label">ဝင်မည်</span>
+    </button>
+  </div>
+</div>
+
+
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span style="width:37px;"></span>
+      <div class="brand">
+        <div class="title">Tachileik Township Electricity Committee</div>
+        <div class="title-en">Meter &amp;Ledger</div>
+      </div>
+      <button class="icon-btn" id="logoutBtn" title="Log out">⏻</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-row">
+      <input id="codeInput" class="mono" type="text" inputmode="numeric" placeholder="မီတာ Code ထည့်ပါ (ဥပမာ - 176073)">
+      <button id="searchBtn"><span>ရှာမည်</span></button>
+    </div>
+    <div class="hint" id="hintLine">Code ထည့်ပြီး Enter နှိပ်ပါ</div>
+
+    <div id="stateBox" class="state-box">
+      <div class="big"></div>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div class="layout-grid">
+
+        <div class="panel green area-green">
+          <div class="panel-head">မီတာဆိုင်ရာ အချက်အလက်</div>
+          <div class="panel-body">
+            <div class="kv code"><span class="k">Code</span><span class="v" id="fCode">—</span></div>
+            <div class="kv"><span class="k">လိုင်းနံပါတ်</span><span class="v" id="fLine">—</span></div>
+            <div class="kv"><span class="k">မီတာနံပါတ်</span><span class="v" id="fMeterNo">—</span></div>
+            <div class="kv"><span class="k">Ratio</span><span class="v" id="fRatio">—</span></div>
+            <div class="kv"><span class="k">အမည်</span><span class="v" id="fName">—</span></div>
+            <div class="kv"><span class="k">လိပ်စာ</span><span class="v" id="fAddr">—</span></div>
+          </div>
+        </div>
+
+        <div class="panel orange area-records">
+          <div class="panel-head">Meter Records</div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>လ</th><th>ယူနစ်</th><th>ကျသင့်ငွေ</th><th>ပေးဆောင်ရက်</th></tr></thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+          <div class="stat-strip">
+            <div class="stat"><div class="lbl">Total</div><div class="val" id="recordsTotal">—</div></div>
+            <div class="stat"><div class="lbl">Average</div><div class="val" id="recordsAverage">—</div></div>
+          </div>
+        </div>
+
+        <div class="panel blue area-debt">
+          <div class="panel-head">ကြွေးကျန်</div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>လ</th><th>ကျသင့်ငွေ</th><th>ပေးဆောင်ရက်</th></tr></thead>
+              <tbody id="debtBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel pink area-pink">
+          <div class="panel-head">ယခုလ မီတာအချက်အလက်</div>
+          <div class="panel-body">
+            <div class="kv"><span class="k">ယခုလဖတ်ချက်</span><span class="v" id="fCurRead">—</span></div>
+            <div class="kv"><span class="k">ယခင်လဖတ်ချက်</span><span class="v" id="fPrevRead">—</span></div>
+            <div class="kv"><span class="k">ကွာခြားယူနစ်</span><span class="v" id="fUnitDiff">—</span></div>
+            <div class="kv"><span class="k">ကျသင့်ငွေ</span><span class="v gold" id="fAmountDue">—</span></div>
+            <div class="kv"><span class="k">ကြွေးကျန်</span><span class="v" id="fDebt">—</span></div>
+          </div>
+        </div>
+
+        <div class="panel orange chart-panel area-graph">
+          <div class="panel-head">ကျသင့်ငွေနှင့် လအလိုက် Graph</div>
+          <div class="panel-body">
+            <div id="costChartWrap" style="position:relative;"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxaTwdmyYF4aIbVEuL2FIAnwN_7qUQnHwHSXpN910CdFCWWAIZ-bv7J3mwD6FFerjFE2Q/exec'
+};
+let secretKey = '';
+
+function normCode(v){ return String(v ?? '').trim().replace(/\.0+$/,''); }
+function headerIndex(headerRow, needle){ return headerRow.findIndex(h => (h||'').toString().trim() === needle); }
+function fmtNum(v){
+  if (v === undefined || v === null || v === '') return '—';
+  const n = Number(v);
+  if (isNaN(n)) return v;
+  return n.toLocaleString('en-US', {maximumFractionDigits: 3});
+}
+
+async function callApi(code){
+  const url = `${CONFIG.SCRIPT_URL}?code=${encodeURIComponent(code)}&key=${encodeURIComponent(secretKey)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('request failed');
+  return res.json();
+}
+
+
+function animateNumber(el, target){
+  const n = Number(target);
+  if (isNaN(n)){ el.textContent = target === '' ? '—' : target; return; }
+  const dur = 700;
+  const t0 = performance.now();
+  function step(t){
+    const p = Math.min(1, (t - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (n * eased).toLocaleString('en-US', {maximumFractionDigits: 0});
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = n.toLocaleString('en-US', {maximumFractionDigits: 3});
+  }
+  requestAnimationFrame(step);
+}
+
+
+function buildSmoothPath(points){
+  if (points.length < 2) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++){
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
+function renderTrendChart(wrapEl, labels, values, colorA, colorB, gradId){
+  wrapEl.innerHTML = '';
+  const pts = [];
+  labels.forEach((l, i) => { if (values[i] !== '' && values[i] !== null && !isNaN(Number(values[i]))) pts.push({ label: l, value: Number(values[i]) }); });
+
+  if (pts.length === 0){
+    wrapEl.innerHTML = '<div class="chart-empty">မှတ်တမ်း မရှိသေးပါ</div>';
+    return;
+  }
+
+  const W = 600, H = 130, padL = 6, padR = 6, padT = 10, padB = 20;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const maxV = Math.max(...pts.map(p => p.value), 1);
+  const minV = Math.min(0, ...pts.map(p => p.value));
+  const range = (maxV - minV) || 1;
+
+  const coords = pts.map((p, i) => ({
+    x: padL + (pts.length === 1 ? innerW / 2 : (i / (pts.length - 1)) * innerW),
+    y: padT + innerH - ((p.value - minV) / range) * innerH,
+    label: p.label, value: p.value
+  }));
+
+  const linePath = buildSmoothPath(coords);
+  const areaPath = `${linePath} L ${coords[coords.length-1].x.toFixed(2)} ${padT+innerH} L ${coords[0].x.toFixed(2)} ${padT+innerH} Z`;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('class', 'chart-svg');
+  svg.setAttribute('preserveAspectRatio', 'none');
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colorA}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${colorA}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaPath}" fill="url(#${gradId})" stroke="none"></path>
+    <path d="${linePath}" fill="none" stroke="${colorB}" stroke-width="2.4" stroke-linecap="round" class="chart-line"></path>
+  `;
+
+  coords.forEach((c, i) => {
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('cx', c.x); dot.setAttribute('cy', c.y); dot.setAttribute('r', 3.6);
+    dot.setAttribute('fill', '#fff'); dot.setAttribute('stroke', colorB); dot.setAttribute('stroke-width', '2');
+    dot.setAttribute('class', 'chart-dot');
+    dot.style.animationDelay = (i * 0.05) + 's';
+    dot.addEventListener('mouseenter', (e) => showTooltip(wrapEl, e, c));
+    dot.addEventListener('mouseleave', () => hideTooltip(wrapEl));
+    svg.appendChild(dot);
+
+    if (i === 0 || i === coords.length - 1 || coords.length <= 6 || i % Math.ceil(coords.length / 6) === 0){
+      const t = document.createElementNS(svgNS, 'text');
+      t.setAttribute('x', c.x); t.setAttribute('y', H - 4);
+      t.setAttribute('text-anchor', i === 0 ? 'start' : (i === coords.length-1 ? 'end' : 'middle'));
+      t.setAttribute('class', 'chart-tick');
+      t.textContent = c.label;
+      svg.appendChild(t);
+    }
+  });
+
+  const tooltip = document.createElement('div');
+  tooltip.className = 'tt';
+  wrapEl.appendChild(tooltip);
+  wrapEl.appendChild(svg);
+}
+
+function showTooltip(wrapEl, evt, c){
+  const tt = wrapEl.querySelector('.tt');
+  const svg = wrapEl.querySelector('svg');
+  const rect = svg.getBoundingClientRect();
+  const wrapRect = wrapEl.getBoundingClientRect();
+  const scaleX = rect.width / 600;
+  const scaleY = rect.height / 130;
+  tt.style.left = (rect.left - wrapRect.left + c.x * scaleX) + 'px';
+  tt.style.top = (rect.top - wrapRect.top + c.y * scaleY) + 'px';
+  tt.textContent = `${c.label} · ${c.value.toLocaleString('en-US')}`;
+  tt.classList.add('show');
+}
+function hideTooltip(wrapEl){ wrapEl.querySelector('.tt').classList.remove('show'); }
+
+
+const pwInput = document.getElementById('pwInput');
+const eyeToggle = document.getElementById('eyeToggle');
+const loginBtn = document.getElementById('loginBtn');
+const loginCard = document.getElementById('loginCard');
+const loginScreen = document.getElementById('loginScreen');
+const loginError = document.getElementById('loginError');
+const app = document.getElementById('app');
+
+eyeToggle.addEventListener('click', () => {
+  pwInput.type = pwInput.type === 'password' ? 'text' : 'password';
+  eyeToggle.textContent = pwInput.type === 'password' ? '👁' : '🙈';
+});
+
+function showLoginError(msg){
+  loginError.textContent = msg;
+  loginError.classList.add('show');
+  loginCard.classList.remove('shake'); void loginCard.offsetWidth; loginCard.classList.add('shake');
+}
+
+async function attemptLogin(){
+  const pw = pwInput.value.trim();
+  if (!pw) { showLoginError('Password ထည့်ပါ'); return; }
+
+  loginBtn.classList.add('loading');
+  loginBtn.disabled = true;
+  loginError.classList.remove('show');
+
+  secretKey = pw;
+  try{
+    const data = await callApi('__auth_check__');
+    if (data.error === 'unauthorized'){
+      showLoginError('Password မှားနေပါသည်');
+      secretKey = '';
+      return;
+    }
+    try{ await window.storage.set('secretKey', pw); }catch(e){}
+    unlockApp();
+  }catch(err){
+    console.error(err);
+    showLoginError('ချိတ်ဆက်၍ မရပါ — Script URL စစ်ပေးပါ');
+    secretKey = '';
+  }finally{
+    loginBtn.classList.remove('loading');
+    loginBtn.disabled = false;
+  }
+}
+
+function unlockApp(){
+  loginScreen.classList.add('hide');
+  app.classList.add('show');
+  document.getElementById('codeInput').focus();
+}
+
+loginBtn.addEventListener('click', attemptLogin);
+pwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptLogin(); });
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  secretKey = '';
+  try{ await window.storage.delete('secretKey'); }catch(e){}
+  app.classList.remove('show');
+  loginScreen.classList.remove('hide');
+  pwInput.value = '';
+  pwInput.focus();
+});
+
+async function tryAutoLogin(){
+  try{
+    const k = await window.storage.get('secretKey');
+    if (k && k.value){
+      secretKey = k.value;
+      const data = await callApi('__auth_check__');
+      if (data.error !== 'unauthorized'){ unlockApp(); return; }
+      secretKey = '';
+    }
+  }catch(e){ /* no saved key yet */ }
+}
+
+/* ---------- Search ---------- */
+async function runSearch(){
+  const codeRaw = document.getElementById('codeInput').value;
+  const code = normCode(codeRaw);
+  const stateBox = document.getElementById('stateBox');
+  const resultBox = document.getElementById('resultBox');
+  const btn = document.getElementById('searchBtn');
+
+  if (!code){ return; }
+
+  btn.disabled = true; btn.innerHTML = '<span class="spinner" style="display:inline-block;border-color:rgba(255,255,255,0.4);border-top-color:#fff;"></span>';
+  resultBox.classList.remove('show');
+  stateBox.style.display = 'block';
+  stateBox.classList.remove('error');
+  stateBox.innerHTML = `<div class="big">🔎 ရှာဖွေနေသည်...</div>Code ${code} ကို စစ်ဆေးနေပါသည်`;
+
+  try{
+    const data = await callApi(code);
+
+    if (data.error === 'unauthorized'){
+      stateBox.classList.add('error');
+      stateBox.innerHTML = `<div class="big"> Session သက်တမ်းကုန်သွားပါပြီ</div>ပြန်ဝင်ရောက်ပေးပါ`;
+      setTimeout(() => document.getElementById('logoutBtn').click(), 1200);
+      return;
+    }
+    if (!data.currentMeter){
+      stateBox.classList.add('error');
+      stateBox.innerHTML = `<div class="big"> Code "${code}" မတွေ့ရှိပါ</div>Code ကို ပြန်စစ်ပေးပါ`;
+      return;
+    }
+
+    const cmHeader = data.currentMeter.header;
+    const cmRow = data.currentMeter.row;
+    const get = (name) => {
+      const idx = headerIndex(cmHeader, name);
+      return idx >= 0 ? cmRow[idx] : '';
+    };
+
+    document.getElementById('fCode').textContent = code;
+    document.getElementById('fName').textContent = get('အမည်') || '—';
+    document.getElementById('fAddr').textContent = get('နေရပ်လိပ်စာ') || '—';
+    document.getElementById('fLine').textContent = get('လိုင်းနံပါတ်') || '—';
+    document.getElementById('fMeterNo').textContent = get('မီတာနံပါတ်') || '—';
+    document.getElementById('fRatio').textContent = get('မြှောက်ကိန်း') || '—';
+
+    document.getElementById('fCurRead').textContent = fmtNum(get('ယခုလဖတ်'));
+    document.getElementById('fPrevRead').textContent = fmtNum(get('ယခင်လဖတ်'));
+    document.getElementById('fUnitDiff').textContent = fmtNum(get('သုံးစွဲယူနစ်(1)'));
+    animateNumber(document.getElementById('fAmountDue'), get('သင့်ငွေ(ROUND)') || 0);
+
+    const debtVal = Number(get('ကြွေးကျန်')) || 0;
+    const debtEl = document.getElementById('fDebt');
+    debtEl.className = 'v ' + (debtVal > 0 ? 'red' : 'green');
+    animateNumber(debtEl, debtVal);
+
+    const unitHeader = data.unit ? data.unit.header : [];
+    const unitRow = data.unit ? data.unit.row : null;
+    const costRow = data.cost ? data.cost.row : null;
+    const paidRow = data.paidDate ? data.paidDate.row : null;
+    const months = unitHeader.slice(1);
+
+    const recBody = document.getElementById('recordsBody');
+    recBody.innerHTML = '';
+    let total = 0, countedMonths = 0;
+    const costSeries = [];
+    months.forEach((m, i) => {
+      const u = unitRow ? unitRow[i+1] : '';
+      const c = costRow ? costRow[i+1] : '';
+      const p = paidRow ? paidRow[i+1] : '';
+      costSeries.push(c);
+      if (c !== '' && !isNaN(Number(c))) { total += Number(c); countedMonths++; }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="label-cell">${m}</td>
+        <td>${u === '' ? '<span class="empty-cell">—</span>' : fmtNum(u)}</td>
+        <td>${c === '' ? '<span class="empty-cell">—</span>' : fmtNum(c)}</td>
+        <td>${p === '' ? '<span class="empty-cell">—</span>' : p}</td>`;
+      recBody.appendChild(tr);
+    });
+    const avg = countedMonths ? total / countedMonths : 0;
+    animateNumber(document.getElementById('recordsTotal'), total);
+    animateNumber(document.getElementById('recordsAverage'), Math.round(avg));
+    renderTrendChart(document.getElementById('costChartWrap'), months, costSeries, 'var(--orange-1)'.replace('var(--orange-1)', '#f0aa6e'), '#d47b39', 'costGrad');
+
+    const debtCostHeader = data.debtCost ? data.debtCost.header : [];
+    const debtCostRow = data.debtCost ? data.debtCost.row : null;
+    const debtPaidRow = data.debtPaidDate ? data.debtPaidDate.row : null;
+    const debtMonths = debtCostHeader.slice(1);
+
+    const debtBody = document.getElementById('debtBody');
+    debtBody.innerHTML = '';
+    const debtSeries = [];
+    debtMonths.forEach((m, i) => {
+      const c = debtCostRow ? debtCostRow[i+1] : '';
+      const p = debtPaidRow ? debtPaidRow[i+1] : '';
+      debtSeries.push(c);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="label-cell">${m}</td>
+        <td>${c === '' ? '<span class="empty-cell">—</span>' : fmtNum(c)}</td>
+        <td>${p === '' ? '<span class="empty-cell">—</span>' : p}</td>`;
+      debtBody.appendChild(tr);
+    });
+
+    document.querySelectorAll('.panel').forEach((p) => {
+      p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+    });
+
+    stateBox.style.display = 'none';
+    resultBox.classList.add('show');
+
+  }catch(err){
+    console.error(err);
+    stateBox.classList.add('error');
+    stateBox.innerHTML = `<div class="big">⚠ ချိတ်ဆက်၍ မရပါ</div>Network / Apps Script ကို ပြန်စစ်ပေးပါ`;
+  }finally{
+    btn.disabled = false; btn.innerHTML = '<span>ရှာမည်</span>';
+  }
+}
+
+document.getElementById('searchBtn').addEventListener('click', runSearch);
+document.getElementById('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+
+tryAutoLogin();
+</script>
+</body>
+</html>
