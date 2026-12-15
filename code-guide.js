@@ -1,4 +1,3 @@
-
 (function () {
   var MAX_RESULTS = 50;
   var data = [];
@@ -54,7 +53,7 @@
     list.innerHTML = '<div class="cg-msg">' + esc(t) + '</div>';
   }
 
-  // Login ဝင်ပြီးရင် codes sheet ကို တစ်ခါတည်း ယူထားမယ်
+
   function load() {
     if (state === 'loading' || state === 'ready') return;
     if (typeof CONFIG === 'undefined' || typeof secretKey === 'undefined' || !secretKey) return;
@@ -130,7 +129,6 @@
   });
   input.addEventListener('input', search);
 
-data ဖျက်မယ်
   var appEl = document.getElementById('app');
   function sync() {
     var on = !appEl || appEl.classList.contains('show');
