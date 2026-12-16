@@ -1,7 +1,7 @@
 (function () {
   var MAX_RESULTS = 50;
   var data = [];
-  var state = 'idle'; // idle | loading | ready | error
+  var state = 'idle';
   var errorMsg = '';
 
   var css = [
@@ -28,13 +28,13 @@
 
   var btn = document.createElement('button');
   btn.id = 'cg-btn';
-  btn.textContent = '📖 Code လမ်းညွှန်';
+  btn.textContent = 'Code လမ်းညွှန်';
 
   var panel = document.createElement('div');
   panel.id = 'cg-panel';
   panel.innerHTML =
     '<div id="cg-head"><span>Code လမ်းညွှန်</span><button id="cg-close">×</button></div>' +
-    '<input id="cg-input" type="search" placeholder="ရှာရန် (ဥပမာ - ဆေးရုံ၊ နာမည်၊ လိပ်စာ)" autocomplete="off">' +
+    '<input id="cg-input" type="search" placeholder="ရှာရန် (ဥပမာ - အမျိုးအစား၊ နာမည်၊ လိပ်စာ)" autocomplete="off">' +
     '<div id="cg-list"></div>';
 
   document.body.appendChild(btn);
