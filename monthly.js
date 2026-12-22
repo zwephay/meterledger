@@ -8,7 +8,7 @@
 
   var css = [
     'nav.tabs{overflow-x:auto}',
-    '.tab-btn{white-space:nowrap}',
+    '.tab-btn{white-space:nowrap;flex:0 0 auto;min-width:fit-content;padding-left:16px;padding-right:16px}',
     '.mo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',
     '.mo-meta{font-size:12.5px;color:var(--text-muted)}',
     '.mo-ghost{border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);border-radius:10px;padding:8px 14px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer}',
@@ -17,184 +17,289 @@
     '.mo-chip{border:1.5px solid var(--border);background:var(--card-bg);color:var(--text);border-radius:999px;padding:7px 16px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s}',
     '.mo-chip:hover{border-color:var(--gold);color:var(--gold)}',
     '.mo-chip.active{background:linear-gradient(145deg,var(--gold-light),var(--gold));border-color:transparent;color:#fff;box-shadow:0 6px 16px -7px rgba(169,120,31,.55)}',
-    '.mo-scroll{overflow-x:auto}',
-    'table.mo{min-width:1380px}',
-    'table.mo th{white-space:nowrap}',
-    'table.mo thead th.g-b{background:var(--orange-bg)}',
-    'table.mo thead th.g-c{background:var(--green-bg)}',
-    'table.mo thead th.g-o{background:var(--blue-bg)}',
-    'table.mo thead th.g-r{background:var(--pink-bg)}',
-    'table.mo thead th.g-k{background:var(--card-bg-2)}',
-    '.mo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}',
+    '.mo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}',
     '.mo-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-card)}',
     '.mo-card .l{font-size:12px;color:var(--text-muted);margin-bottom:4px}',
     '.mo-card .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:20px;color:var(--text);word-break:break-all}',
     '.mo-card .v.g{color:var(--green-text)}.mo-card .v.r{color:var(--red)}.mo-card .v.o{color:var(--gold)}',
-    '.mo-card .s{font-size:11.5px;color:var(--text-faint);margin-top:3px}',
+    '.mo-card .s{font-size:11.5px;color:var(--text-faint);margin-top:3px;line-height:1.6}',
+    '.mo-scroll{overflow-x:auto}',
+    'table.mo{min-width:980px}',
+    'table.mo.sm{min-width:520px}',
+    'table.mo th{white-space:nowrap}',
+    'table.mo thead th.g-b{background:var(--orange-bg)}',
+    'table.mo thead th.g-c{background:var(--green-bg)}',
+    'table.mo thead th.g-o{background:var(--blue-bg)}',
     'table.mo td.nm{text-align:left;font-family:"Noto Sans Myanmar",sans-serif;font-size:12.6px}',
     'table.mo td.sep,table.mo th.sep{border-left:1px solid var(--border)}',
     'table.mo tfoot td{font-weight:700;background:var(--card-bg-2);border-top:1px solid var(--border);font-family:"IBM Plex Mono",monospace;font-size:12.6px;text-align:center}',
     'table.mo tfoot td.nm{text-align:left;font-family:"Noto Sans Myanmar",sans-serif}',
+    'table.mo tfoot td.hl{background:rgba(207,154,52,.30);color:var(--text)}',
     '.mo-red{color:var(--red)!important}',
     '.mo-note{padding:11px 16px;font-size:12.3px;color:var(--text-muted);line-height:1.8;border-top:1px solid var(--border-soft)}',
-    '.mo-warn{color:var(--red)}'
+    '.mo-gap{height:18px}',
+    '.mo-legend{display:flex;gap:16px;font-size:12px;color:var(--text-muted);padding:12px 16px 0}',
+    '.mo-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}',
+    '.mo-chart{overflow-x:auto;padding:6px 10px 12px}',
+    '.mo-chart text{font-family:"IBM Plex Mono",monospace;font-size:10px;fill:var(--text-faint)}',
+    '.mo-bb{fill:var(--orange-2)}.mo-bc{fill:var(--green-2)}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  var tabMo = document.createElement('button');
-  tabMo.className = 'tab-btn'; tabMo.id = 'tabMo'; tabMo.type = 'button'; tabMo.textContent = 'လချုပ်';
-  nav.appendChild(tabMo);
+  var DEFS = [
+    { key: 'mo', tab: 'tabMo', page: 'pageMo', label: 'လချုပ်' },
+    { key: 'debt', tab: 'tabDebt', page: 'pageDebt', label: 'အကြွေးလချုပ်' },
+    { key: 'main', tab: 'tabMain', page: 'pageMain', label: 'လချုပ် Main' }
+  ];
+  var head3 = function (c) { return '<th class="' + c + ' sep">လုံးရေ</th><th class="' + c + '">ယူနစ်</th><th class="' + c + '">ငွေ</th>'; };
+  var head2 = function (c) { return '<th class="' + c + ' sep">မီတာပေါင်း</th><th class="' + c + '">မီတာရငွေပေါင်း</th>'; };
+  var head8 = '<th class="sep">တောင်းခံ ယူနစ်</th><th>တောင်းခံ ငွေ</th><th class="sep">ကောက်ခံ ယူနစ်</th><th>ကောက်ခံ ငွေ</th><th class="sep">ရရန်ကျန် ယူနစ်</th><th>ရရန်ကျန် ငွေ</th><th class="sep">ကောက်ခံရ %</th>';
 
-  var page = document.createElement('div');
-  page.id = 'pageMonthly'; page.style.display = 'none';
-  page.innerHTML =
-    '<div class="mo-bar"><div class="mo-meta" id="moMeta">လကို ရွေးပါ</div>' +
-    '<button type="button" class="mo-ghost" id="moReload">ဒေတာ ပြန်ယူမည်</button></div>' +
-    '<div class="mo-chips" id="moChips"></div>' +
-    '<div id="moState" class="state-box" style="display:none"></div>' +
-    '<div class="mo-cards" id="moCards" style="display:none"></div>' +
-    '<div class="panel orange" id="moPanel" style="display:none">' +
-      '<div class="panel-head" id="moHead">လချုပ်</div>' +
-      '<div class="mo-scroll"><table class="mo"><thead>' +
-        '<tr><th rowspan="2">စဉ်</th><th rowspan="2">အုပ်စုခေါင်းစဉ်</th>' +
-          '<th colspan="3" class="g-b sep">တောင်းခံငွေစုစုပေါင်း</th>' +
-          '<th colspan="3" class="g-c sep">ကောက်ခံရငွေ</th>' +
-          '<th colspan="3" class="g-o sep">ရရန်ကျန် (အကြွေး)</th>' +
-          '<th colspan="3" class="g-r sep">အကြွေး ပြန်ကောက်ရပြီး</th>' +
-          '<th colspan="3" class="g-k sep">ကောက်ရန် ကျန်သေး</th></tr>' +
-        '<tr>' + ['g-b','g-c','g-o','g-r','g-k'].map(function (c) {
-          return '<th class="' + c + ' sep">လုံးရေ</th><th class="' + c + '">ယူနစ်</th><th class="' + c + '">ငွေ</th>';
-        }).join('') + '</tr>' +
-      '</thead><tbody id="moRows"></tbody><tfoot id="moFoot"></tfoot></table></div>' +
-      '<div class="mo-note" id="moNote"></div>' +
-    '</div>';
-  main.appendChild(page);
+  var bar = function (p, btn) { return '<div class="mo-bar"><div class="mo-meta" id="' + p + 'Meta"></div><button type="button" class="mo-ghost" id="' + p + 'Reload">' + btn + '</button></div>'; };
+  var stateAndContent = function (p, inner) { return '<div id="' + p + 'State" class="state-box" style="display:none"></div><div id="' + p + 'Content" style="display:none">' + inner + '</div>'; };
+
+  var HTML = {
+    mo: bar('mo', 'ဒေတာ ပြန်ယူမည်') + '<div class="mo-chips" id="moChips"></div>' +
+      stateAndContent('mo',
+        '<div class="mo-cards" id="moCards"></div>' +
+        '<div class="panel orange"><div class="panel-head" id="moHead">လချုပ်</div>' +
+        '<div class="mo-scroll"><table class="mo"><thead>' +
+        '<tr><th rowspan="2">စဉ်</th><th rowspan="2">အုပ်စုခေါင်းစဉ်</th><th colspan="3" class="g-b sep">တောင်းခံငွေစုစုပေါင်း</th><th colspan="3" class="g-c sep">ကောက်ခံရငွေ</th><th colspan="3" class="g-o sep">ရရန်ကျန်</th></tr>' +
+        '<tr>' + ['g-b', 'g-c', 'g-o'].map(head3).join('') + '</tr></thead><tbody id="moRows"></tbody><tfoot id="moFoot"></tfoot></table></div>' +
+        '<div class="mo-note">ရရန်ကျန် = တောင်းခံ − ကောက်ခံရ (page က တွက်ပေးသည်)။</div></div>'),
+    debt: bar('debt', 'ဒေတာ ပြန်ယူမည်') +
+      stateAndContent('debt',
+        '<div class="mo-cards" id="debtCards"></div>' +
+        '<div class="panel orange"><div class="panel-head">လအလိုက် ကြွေးကျန်မီတာများအား ကောက်ခံရရှိမှုနှင့် ပတ်သက်သော စာရင်းချုပ်</div>' +
+        '<div class="mo-scroll"><table class="mo sm"><thead>' +
+        '<tr><th rowspan="2">လ-စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
+        '<tr>' + ['g-b', 'g-c', 'g-o'].map(head2).join('') + '</tr></thead><tbody id="debtRows"></tbody><tfoot id="debtFoot"></tfoot></table></div>' +
+        '<div class="mo-note">ကြွေးကျန် (Debt) = Demand − Collections။ စုစုပေါင်း row ကို page က တွက်ပေးသည်။</div></div>'),
+    main: bar('main', 'ဒေတာ ပြန်ယူမည်') +
+      stateAndContent('main',
+        '<div class="mo-cards" id="mainCards"></div>' +
+        '<div class="panel orange"><div class="panel-head">လအလိုက် တောင်းခံ / ကောက်ခံ နှိုင်းယှဉ်ချက်</div>' +
+        '<div class="mo-legend"><span><i style="background:var(--orange-2)"></i>တောင်းခံငွေ</span><span><i style="background:var(--green-2)"></i>ကောက်ခံရငွေ</span></div>' +
+        '<div class="mo-chart" id="mainChart"></div>' +
+        '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>လ</th>' + head8 + '</tr></thead><tbody id="mainMonths"></tbody><tfoot id="mainMonthsFoot"></tfoot></table></div></div>' +
+        '<div class="mo-gap"></div>' +
+        '<div class="panel blue"><div class="panel-head">အုပ်စုအလိုက် (လအားလုံး ပေါင်း)</div>' +
+        '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>အုပ်စု</th>' + head8 + '</tr></thead><tbody id="mainGroups"></tbody><tfoot id="mainGroupsFoot"></tfoot></table></div>' +
+        '<div class="mo-note" id="mainNote"></div></div>')
+  };
+
+  DEFS.forEach(function (d) {
+    var t = document.createElement('button');
+    t.className = 'tab-btn'; t.id = d.tab; t.type = 'button'; t.textContent = d.label;
+    nav.appendChild(t);
+    var p = document.createElement('div');
+    p.id = d.page; p.style.display = 'none'; p.innerHTML = HTML[d.key];
+    main.appendChild(p);
+  });
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var fN = function (n) { return Number(n).toLocaleString('en-US'); };
   var fU = function (n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 }); };
   var fA = function (n) { return n ? Math.round(n).toLocaleString('en-US') : '-'; };
+  var baht = function (n) { return '฿' + fN(Math.round(n)); };
+  var pct = function (a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '—'; };
+  var sum3 = function (rows, k) { var t = [0, 0, 0]; rows.forEach(function (r) { t[0] += r[k][0]; t[1] += r[k][1]; t[2] += r[k][2]; }); return t; };
+  var minus3 = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+  var card = function (l, v, cls, s) { return '<div class="mo-card"><div class="l">' + l + '</div><div class="v ' + cls + '">' + v + '</div><div class="s">' + s + '</div></div>'; };
+  var row3 = function (t, red) { return '<td class="sep">' + fN(t[0]) + '</td><td>' + fU(t[1]) + '</td><td' + (red && t[2] > 0 ? ' class="mo-red"' : '') + '>' + fA(t[2]) + '</td>'; };
 
-  var months = [], current = null, cache = {}, loadedKey = null, loading = false;
-
-  function setState(html, isError) {
-    var s = $('moState');
-    s.className = 'state-box' + (isError ? ' error' : '');
-    s.innerHTML = html; s.style.display = 'block';
-    $('moPanel').style.display = 'none'; $('moCards').style.display = 'none';
+  var others = [tabSingle, tabMulti, $('tabSim')];
+  function hideMine() {
+    DEFS.forEach(function (d) { $(d.page).style.display = 'none'; $(d.tab).classList.remove('active'); });
   }
+  others.forEach(function (t) { if (t) t.addEventListener('click', hideMine); });
 
- 
-  function openMo() {
-    ['pageSingle', 'pageMulti', 'pageSim'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; });
-    page.style.display = '';
-    [tabSingle, tabMulti, $('tabSim')].forEach(function (t) { if (t) t.classList.remove('active'); });
-    tabMo.classList.add('active');
-    if (typeof secretKey === 'undefined' || !secretKey) return;
-    if (loadedKey !== secretKey) init();
-  }
-  function closeMo() { page.style.display = 'none'; tabMo.classList.remove('active'); }
-  tabMo.addEventListener('click', openMo);
-  tabSingle.addEventListener('click', closeMo);
-  tabMulti.addEventListener('click', closeMo);
-  var ts = $('tabSim'); if (ts) ts.addEventListener('click', closeMo);
+  var loaded = { mo: null, debt: null, main: null }, busy = {};
+  var openers = { mo: initMo, debt: initDebt, main: initMain };
+  DEFS.forEach(function (d) {
+    $(d.tab).addEventListener('click', function () {
+      ['pageSingle', 'pageMulti', 'pageSim'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; });
+      others.forEach(function (t) { if (t) t.classList.remove('active'); });
+      hideMine();
+      $(d.page).style.display = ''; $(d.tab).classList.add('active');
+      if (typeof secretKey === 'undefined' || !secretKey) return;
+      if (loaded[d.key] !== secretKey) openers[d.key]();
+    });
+  });
 
-  $('moReload').addEventListener('click', function () { cache = {}; loadedKey = null; init(); });
-
-  async function api(month) {
-    var url = CONFIG.SCRIPT_URL + '?action=monthly&key=' + encodeURIComponent(secretKey);
-    if (month) url += '&month=' + encodeURIComponent(month);
+  async function api(action, extra) {
+    var url = CONFIG.SCRIPT_URL + '?action=' + action + '&key=' + encodeURIComponent(secretKey);
+    Object.keys(extra || {}).forEach(function (k) { url += '&' + k + '=' + encodeURIComponent(extra[k]); });
     var res = await fetch(url);
     if (!res.ok) throw new Error('http ' + res.status);
     var data = await res.json();
     if (data.error === 'unauthorized') {
-      setState('<div class="big">Session သက်တမ်းကုန်သွားပါပြီ</div>ပြန်ဝင်ရောက်ပေးပါ', true);
-      setTimeout(function () { $('logoutBtn').click(); }, 1200);
+      setTimeout(function () { $('logoutBtn').click(); }, 800);
       throw new Error('unauthorized');
     }
     if (data.error) throw new Error(data.error);
-    if (!Array.isArray(data.months)) throw new Error('OLD_SCRIPT');
     return data;
   }
-
-  function showError(err) {
-    if (String(err.message) === 'unauthorized') return;
+  function setState(p, html, isError) {
+    var s = $(p + 'State');
+    s.className = 'state-box' + (isError ? ' error' : '');
+    s.innerHTML = html; s.style.display = 'block';
+    $(p + 'Content').style.display = 'none';
+  }
+  function showContent(p) { $(p + 'State').style.display = 'none'; $(p + 'Content').style.display = 'block'; }
+  function fail(p, err, needs) {
+    if (String(err.message) === 'unauthorized') { setState(p, '<div class="big">Session သက်တမ်းကုန်သွားပါပြီ</div>ပြန်ဝင်ရောက်ပေးပါ', true); return; }
     console.error(err);
     var msg = String(err.message) === 'OLD_SCRIPT'
-      ? 'Apps Script မှာ monthly-endpoint.gs ကို မထည့်ရသေးပါ — ထည့်ပြီး Deploy ပြန်လုပ်ပါ'
+      ? 'Apps Script မှာ monthly-endpoint.gs (ဖိုင်အသစ်) ကို မထည့်ရသေးပါ — ထည့်ပြီး Deploy ပြန်လုပ်ပါ'
       : esc(err.message);
-    setState('<div class="big">⚠ ဒေတာ မရပါ</div>' + msg, true);
+    setState(p, '<div class="big">⚠ ဒေတာ မရပါ</div>' + msg, true);
   }
+  var loadingHtml = '<div class="big">🔎 ဒေတာ ယူနေသည်...</div>';
 
-  async function init() {
-    if (loading) return;
-    loading = true;
-    setState('<div class="big">🔎 လစာရင်း ယူနေသည်...</div>');
+
+  var mo = { months: [], current: null, cache: {} };
+  $('moReload').addEventListener('click', function () { mo.cache = {}; loaded.mo = null; initMo(); });
+
+  async function initMo() {
+    if (busy.mo) return; busy.mo = true;
+    setState('mo', loadingHtml);
     try {
-      var data = await api('');
-      months = data.months; loadedKey = secretKey;
-      renderChips();
-      $('moState').style.display = 'none';
-      if (!months.length) { setState('<div class="big">လ မတွေ့ပါ</div>meter record unit sheet ၏ ခေါင်းစီးကို စစ်ပါ', true); return; }
-      loading = false;
-      await select(months[months.length - 1]);
-    } catch (err) { showError(err); }
-    finally { loading = false; }
+      var d = await api('monthly');
+      if (!Array.isArray(d.months)) throw new Error('OLD_SCRIPT');
+      mo.months = d.months; loaded.mo = secretKey;
+      if (!mo.months.length) { setState('mo', '<div class="big">လ မတွေ့ပါ</div>လအမည်ပေးထားသော tab (ဥပမာ 8/25) ကို ဖန်တီးပါ', true); renderChips(); return; }
+      busy.mo = false;
+      await selectMonth(mo.months[mo.months.length - 1]);
+    } catch (e) { fail('mo', e); } finally { busy.mo = false; }
   }
-
   function renderChips() {
     var box = $('moChips'); box.innerHTML = '';
-    months.forEach(function (m) {
+    mo.months.forEach(function (m) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'mo-chip' + (m === current ? ' active' : ''); b.textContent = m;
-      b.addEventListener('click', function () { select(m); });
+      b.type = 'button'; b.className = 'mo-chip' + (m === mo.current ? ' active' : ''); b.textContent = m;
+      b.addEventListener('click', function () { selectMonth(m); });
       box.appendChild(b);
     });
   }
-
-  async function select(m) {
-    if (loading) return;
-    current = m; renderChips();
+  async function selectMonth(m) {
+    if (busy.mo) return;
+    mo.current = m; renderChips();
     $('moMeta').textContent = 'လ ' + m;
-    if (cache[m]) { render(cache[m]); return; }
-    loading = true;
-    setState('<div class="big">🔎 ' + esc(m) + ' ကို တွက်နေသည်...</div>Customer ၈၀၀၀ ကျော်ကို ပေါင်းနေပါသည်');
+    if (mo.cache[m]) { renderMo(mo.cache[m]); return; }
+    busy.mo = true; setState('mo', loadingHtml);
     try {
-      var data = await api(m);
-      cache[m] = data;
-      if (current === m) render(data);
-    } catch (err) { showError(err); }
-    finally { loading = false; }
+      var d = await api('monthly', { month: m });
+      if (!Array.isArray(d.groups)) throw new Error('OLD_SCRIPT');
+      mo.cache[m] = d;
+      if (mo.current === m) renderMo(d);
+    } catch (e) { fail('mo', e); } finally { busy.mo = false; }
   }
-
-  function row3(t, redOut) {
-    return '<td class="sep">' + fN(t[0]) + '</td><td>' + fU(t[1]) + '</td><td' + (redOut && t[2] > 0 ? ' class="mo-red"' : '') + '>' + fA(t[2]) + '</td>';
-  }
-  function render(d) {
-    $('moState').style.display = 'none';
-    $('moPanel').style.display = 'block';
+  function renderMo(d) {
+    var rows = d.groups.map(function (g) { return { name: g.name, b: g.b, c: g.c, o: minus3(g.b, g.c) }; });
+    var B = sum3(rows, 'b'), C = sum3(rows, 'c'), O = minus3(B, C);
     $('moHead').textContent = 'လချုပ် — ' + d.month;
-    var T = d.total, pct = function (a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '—'; };
-    var card = function (l, v, cls, s) { return '<div class="mo-card"><div class="l">' + l + '</div><div class="v ' + cls + '">' + v + '</div><div class="s">' + s + '</div></div>'; };
     $('moCards').innerHTML =
-      card('တောင်းခံ ယူနစ် စုစုပေါင်း', fU(T.b[1]), '', 'မီတာ ' + fN(T.b[0]) + ' လုံး') +
-      card('တောင်းခံ ငွေ စုစုပေါင်း', '฿' + fN(T.b[2]), 'o', 'ကောက်ခံရ ' + pct(T.c[2], T.b[2])) +
-      card('အကြွေးဖြစ်သွားသော ငွေ', '฿' + fN(T.o[2]), '', 'မီတာ ' + fN(T.o[0]) + ' လုံး · တောင်းခံ၏ ' + pct(T.o[2], T.b[2])) +
-      card('ကောက်ခံရပြီး အကြွေး', '฿' + fN(T.r[2]), 'g', 'မီတာ ' + fN(T.r[0]) + ' လုံး · အကြွေး၏ ' + pct(T.r[2], T.o[2])) +
-      card('ကောက်ဖို့ ကျန်သေးသော ငွေ', '฿' + fN(T.k[2]), 'r', 'မီတာ ' + fN(T.k[0]) + ' လုံး');
-    $('moCards').style.display = 'grid';
-    $('moRows').innerHTML = d.groups.map(function (g, i) {
-      return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(g.name) + '</td>' + row3(g.b) + row3(g.c) + row3(g.o) + row3(g.r) + row3(g.k, true) + '</tr>';
-    }).join('') || '<tr><td colspan="17" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် ဒေတာ မရှိပါ</td></tr>';
-    $('moFoot').innerHTML = '<tr><td></td><td class="nm">ALL (စုစုပေါင်း)</td>' + row3(d.total.b) + row3(d.total.c) + row3(d.total.o) + row3(d.total.r) + row3(d.total.k, true) + '</tr>';
+      card('တောင်းခံငွေ စုစုပေါင်း', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · မီတာ ' + fN(B[0]) + ' လုံး') +
+      card('ကောက်ခံရငွေ စုစုပေါင်း', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · မီတာ ' + fN(O[0]) + ' လုံး · ' + pct(O[2], B[2]));
+    $('moRows').innerHTML = rows.map(function (g, i) {
+      return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(g.name) + '</td>' + row3(g.b) + row3(g.c) + row3(g.o, true) + '</tr>';
+    }).join('') || '<tr><td colspan="11" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် ဒေတာ မရှိပါ</td></tr>';
+    $('moFoot').innerHTML = '<tr><td></td><td class="nm">ALL (စုစုပေါင်း)</td>' + row3(B) + row3(C) + row3(O, true) + '</tr>';
+    showContent('mo');
+  }
 
-    var warn = (d.missing && d.missing.length)
-      ? '<br><span class="mo-warn">⚠ ဒီ sheet များတွင် "' + esc(d.month) + '" ကော်လံ မတွေ့ပါ: ' + esc(d.missing.join(', ')) + '</span>' : '';
-    $('moNote').innerHTML =
-      'တောင်းခံငွေ = ယူနစ် (meter record unit) နှင့် ကျသင့်ငွေ (meter record cost) ကို ပေါင်းထားသည်။<br>' +
-      'ကောက်ခံရငွေ = meter record paid date တွင် ရက်ရှိသော မီတာများ။ ရရန်ကျန် (အကြွေး) = တောင်းခံ − ကောက်ခံ။<br>' +
-      'အကြွေး ပြန်ကောက်ရပြီး = ရရန်ကျန်မီတာများအနက် debt paid date တွင် ယခုလအတွက် ရက်ရှိသောအရာ။ ကောက်ရန်ကျန်သေး = အကြွေး − ပြန်ကောက်ရပြီး။<br>' +
-      'ယူနစ်၊ ငွေ နှစ်ခုလုံး 0 ဖြစ်သော မီတာကို လုံးရေထဲ မထည့်ပါ။' + warn;
+  $('debtReload').addEventListener('click', function () { loaded.debt = null; initDebt(); });
+  async function initDebt() {
+    if (busy.debt) return; busy.debt = true;
+    setState('debt', loadingHtml);
+    try {
+      var d = await api('debtSummary');
+      if (!Array.isArray(d.rows)) throw new Error('OLD_SCRIPT');
+      loaded.debt = secretKey; renderDebt(d.rows);
+    } catch (e) { fail('debt', e); } finally { busy.debt = false; }
+  }
+  function renderDebt(rows) {
+    var T = { dn: 0, da: 0, cn: 0, ca: 0 };
+    rows.forEach(function (r) { T.dn += r.dn; T.da += r.da; T.cn += r.cn; T.ca += r.ca; });
+    var rn = T.dn - T.cn, ra = T.da - T.ca;
+    $('debtMeta').textContent = 'လ ' + rows.length + ' ခု';
+    $('debtCards').innerHTML =
+      card('ကြွေးတောင်းခံ စုစုပေါင်း', baht(T.da), 'o', 'မီတာ ' + fN(T.dn) + ' လုံး') +
+      card('ကောက်ခံရရှိ စုစုပေါင်း', baht(T.ca), 'g', 'မီတာ ' + fN(T.cn) + ' လုံး · တောင်းခံ၏ ' + pct(T.ca, T.da)) +
+      card('ကြွေးကျန် စုစုပေါင်း', baht(ra), 'r', 'မီတာ ' + fN(rn) + ' လုံး · ' + pct(ra, T.da));
+    $('debtRows').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(r.seq) + '</td><td class="nm">' + esc(r.label) + '</td>' +
+        '<td class="sep">' + fN(r.dn) + '</td><td>' + fA(r.da) + '</td>' +
+        '<td class="sep">' + fN(r.cn) + '</td><td>' + fA(r.ca) + '</td>' +
+        '<td class="sep">' + fN(r.dn - r.cn) + '</td><td>' + fA(r.da - r.ca) + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:18px;color:var(--text-faint)">ဒေတာ မရှိသေးပါ</td></tr>';
+    $('debtFoot').innerHTML = '<tr><td></td><td class="nm">စုစုပေါင်း</td>' +
+      '<td class="sep">' + fN(T.dn) + '</td><td>' + fA(T.da) + '</td><td class="sep">' + fN(T.cn) + '</td><td>' + fA(T.ca) + '</td>' +
+      '<td class="sep hl">' + fN(rn) + '</td><td class="hl">' + fA(ra) + '</td></tr>';
+    showContent('debt');
+  }
+
+  $('mainReload').addEventListener('click', function () { loaded.main = null; initMain(); });
+  async function initMain() {
+    if (busy.main) return; busy.main = true;
+    setState('main', '<div class="big">🔎 လအားလုံးကို ပေါင်းနေသည်...</div>');
+    try {
+      var d = await api('monthly', { month: '__all__' });
+      if (!Array.isArray(d.all)) throw new Error('OLD_SCRIPT');
+      loaded.main = secretKey; renderMain(d.all);
+    } catch (e) { fail('main', e); } finally { busy.main = false; }
+  }
+  function analysisRow(label, b, c, nm) {
+    var o = minus3(b, c);
+    return '<tr><td class="nm">' + esc(label) + '</td>' +
+      '<td class="sep">' + fU(b[1]) + '</td><td>' + fA(b[2]) + '</td>' +
+      '<td class="sep">' + fU(c[1]) + '</td><td>' + fA(c[2]) + '</td>' +
+      '<td class="sep">' + fU(o[1]) + '</td><td' + (o[2] > 0 ? ' class="mo-red"' : '') + '>' + fA(o[2]) + '</td>' +
+      '<td class="sep">' + pct(c[2], b[2]) + '</td></tr>';
+  }
+  function analysisFoot(label, b, c) {
+    var o = minus3(b, c);
+    return '<tr><td class="nm">' + label + '</td><td class="sep">' + fU(b[1]) + '</td><td>' + fA(b[2]) + '</td><td class="sep">' + fU(c[1]) + '</td><td>' + fA(c[2]) +
+      '</td><td class="sep">' + fU(o[1]) + '</td><td>' + fA(o[2]) + '</td><td class="sep">' + pct(c[2], b[2]) + '</td></tr>';
+  }
+  function chartSvg(items) {
+    var n = items.length, gw = 58, bw = 18, H = 180, top = 12, bottom = 24, W = Math.max(n * gw + 20, 280);
+    var max = 1; items.forEach(function (m) { max = Math.max(max, m.b[2], m.c[2]); });
+    var area = H - top - bottom, out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="လအလိုက် တောင်းခံ ကောက်ခံ">';
+    out += '<line x1="6" x2="' + (W - 6) + '" y1="' + (H - bottom) + '" y2="' + (H - bottom) + '" stroke="var(--border)"/>';
+    items.forEach(function (m, i) {
+      var x = 14 + i * gw, hb = Math.max(0, m.b[2] / max * area), hc = Math.max(0, m.c[2] / max * area), base = H - bottom;
+      out += '<rect class="mo-bb" x="' + x + '" y="' + (base - hb) + '" width="' + bw + '" height="' + hb + '" rx="3"><title>' + esc(m.label) + ' တောင်းခံ ' + fN(Math.round(m.b[2])) + '</title></rect>';
+      out += '<rect class="mo-bc" x="' + (x + bw + 3) + '" y="' + (base - hc) + '" width="' + bw + '" height="' + hc + '" rx="3"><title>' + esc(m.label) + ' ကောက်ခံ ' + fN(Math.round(m.c[2])) + '</title></rect>';
+      out += '<text x="' + (x + bw + 1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(m.label) + '</text>';
+    });
+    return out + '</svg>';
+  }
+  function renderMain(all) {
+    var perMonth = all.map(function (m) { return { label: m.month, b: sum3(m.groups, 'b'), c: sum3(m.groups, 'c') }; });
+    var gmap = {}, gorder = [];
+    all.forEach(function (m) {
+      m.groups.forEach(function (g) {
+        var x = gmap[g.name];
+        if (!x) { x = gmap[g.name] = { label: g.name, b: [0, 0, 0], c: [0, 0, 0] }; gorder.push(g.name); }
+        for (var k = 0; k < 3; k++) { x.b[k] += g.b[k]; x.c[k] += g.c[k]; }
+      });
+    });
+    var B = sum3(perMonth, 'b'), C = sum3(perMonth, 'c'), O = minus3(B, C);
+    $('mainMeta').textContent = 'လ ' + perMonth.length + ' လ ပေါင်း' + (perMonth.length ? ' (' + perMonth[0].label + ' – ' + perMonth[perMonth.length - 1].label + ')' : '');
+    $('mainCards').innerHTML =
+      card('တောင်းခံ စုစုပေါင်း', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · ဘီလ် ' + fN(B[0]) + ' ခု') +
+      card('ကောက်ခံရ စုစုပေါင်း', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · တောင်းခံ၏ ' + pct(O[2], B[2]));
+    $('mainChart').innerHTML = perMonth.length ? chartSvg(perMonth) : '<div style="padding:18px;color:var(--text-faint)">ဒေတာ မရှိသေးပါ</div>';
+    $('mainMonths').innerHTML = perMonth.map(function (m) { return analysisRow(m.label, m.b, m.c); }).join('');
+    $('mainMonthsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
+    $('mainGroups').innerHTML = gorder.map(function (n) { return analysisRow(gmap[n].label, gmap[n].b, gmap[n].c); }).join('');
+    $('mainGroupsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
+    $('mainNote').textContent = 'လုံးရေကို လအလိုက် ပေါင်းရင် မီတာတစ်လုံးကို လတိုင်း ထပ်ရေတွက်မိမည်ဖြစ်၍ ဘီလ်အရေအတွက်အဖြစ်သာ ပြထားသည်။ ရရန်ကျန် = တောင်းခံ − ကောက်ခံရ။';
+    showContent('main');
   }
 })();
