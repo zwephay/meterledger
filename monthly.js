@@ -59,23 +59,23 @@
   var stateAndContent = function (p, inner) { return '<div id="' + p + 'State" class="state-box" style="display:none"></div><div id="' + p + 'Content" style="display:none">' + inner + '</div>'; };
 
   var HTML = {
-    mo: bar('mo', 'ဒေတာ ပြန်ယူမည်') + '<div class="mo-chips" id="moChips"></div>' +
+    mo: bar('mo', 'Data ပြန်ယူမည်') + '<div class="mo-chips" id="moChips"></div>' +
       stateAndContent('mo',
         '<div class="mo-cards" id="moCards"></div>' +
         '<div class="panel orange"><div class="panel-head" id="moHead">လချုပ်</div>' +
         '<div class="mo-scroll"><table class="mo"><thead>' +
         '<tr><th rowspan="2">စဉ်</th><th rowspan="2">အုပ်စုခေါင်းစဉ်</th><th colspan="3" class="g-b sep">တောင်းခံငွေစုစုပေါင်း</th><th colspan="3" class="g-c sep">ကောက်ခံရငွေ</th><th colspan="3" class="g-o sep">ရရန်ကျန်</th></tr>' +
         '<tr>' + ['g-b', 'g-c', 'g-o'].map(head3).join('') + '</tr></thead><tbody id="moRows"></tbody><tfoot id="moFoot"></tfoot></table></div>' +
-        '<div class="mo-note">ရရန်ကျန် = တောင်းခံ − ကောက်ခံရ (page က တွက်ပေးသည်)။</div></div>'),
-    debt: bar('debt', 'ဒေတာ ပြန်ယူမည်') +
+        '<div class="mo-note"></div></div>'),
+    debt: bar('debt', 'Data ပြန်ယူမည်') +
       stateAndContent('debt',
         '<div class="mo-cards" id="debtCards"></div>' +
         '<div class="panel orange"><div class="panel-head">လအလိုက် ကြွေးကျန်မီတာများအား ကောက်ခံရရှိမှုနှင့် ပတ်သက်သော စာရင်းချုပ်</div>' +
         '<div class="mo-scroll"><table class="mo sm"><thead>' +
-        '<tr><th rowspan="2">လ-စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
+        '<tr><th rowspan="2">စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
         '<tr>' + ['g-b', 'g-c', 'g-o'].map(head2).join('') + '</tr></thead><tbody id="debtRows"></tbody><tfoot id="debtFoot"></tfoot></table></div>' +
-        '<div class="mo-note">ကြွေးကျန် (Debt) = Demand − Collections။ စုစုပေါင်း row ကို page က တွက်ပေးသည်။</div></div>'),
-    main: bar('main', 'ဒေတာ ပြန်ယူမည်') +
+        '<div class="mo-note"></div></div>'),
+    main: bar('main', 'Data ပြန်ယူမည်') +
       stateAndContent('main',
         '<div class="mo-cards" id="mainCards"></div>' +
         '<div class="panel orange"><div class="panel-head">လအလိုက် တောင်းခံ / ကောက်ခံ နှိုင်းယှဉ်ချက်</div>' +
@@ -83,7 +83,7 @@
         '<div class="mo-chart" id="mainChart"></div>' +
         '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>လ</th>' + head8 + '</tr></thead><tbody id="mainMonths"></tbody><tfoot id="mainMonthsFoot"></tfoot></table></div></div>' +
         '<div class="mo-gap"></div>' +
-        '<div class="panel blue"><div class="panel-head">အုပ်စုအလိုက် (လအားလုံး ပေါင်း)</div>' +
+        '<div class="panel blue"><div class="panel-head">Line အလိုက် (လအားလုံး ပေါင်း)</div>' +
         '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>အုပ်စု</th>' + head8 + '</tr></thead><tbody id="mainGroups"></tbody><tfoot id="mainGroupsFoot"></tfoot></table></div>' +
         '<div class="mo-note" id="mainNote"></div></div>')
   };
@@ -149,14 +149,14 @@
   }
   function showContent(p) { $(p + 'State').style.display = 'none'; $(p + 'Content').style.display = 'block'; }
   function fail(p, err, needs) {
-    if (String(err.message) === 'unauthorized') { setState(p, '<div class="big">Session သက်တမ်းကုန်သွားပါပြီ</div>ပြန်ဝင်ရောက်ပေးပါ', true); return; }
+    if (String(err.message) === 'unauthorized') { setState(p, '<div class="big"></div>ပြန်ဝင်ရောက်ပေးပါ', true); return; }
     console.error(err);
     var msg = String(err.message) === 'OLD_SCRIPT'
-      ? 'Apps Script မှာ monthly-endpoint.gs (ဖိုင်အသစ်) ကို မထည့်ရသေးပါ — ထည့်ပြီး Deploy ပြန်လုပ်ပါ'
+      ? ''
       : esc(err.message);
-    setState(p, '<div class="big">⚠ ဒေတာ မရပါ</div>' + msg, true);
+    setState(p, '<div class="big">Data မရပါ</div>' + msg, true);
   }
-  var loadingHtml = '<div class="big">🔎 ဒေတာ ယူနေသည်...</div>';
+  var loadingHtml = '<div class="big">Data ယူနေသည်...</div>';
 
 
   var mo = { months: [], current: null, cache: {} };
@@ -169,7 +169,7 @@
       var d = await api('monthly');
       if (!Array.isArray(d.months)) throw new Error('OLD_SCRIPT');
       mo.months = d.months; loaded.mo = secretKey;
-      if (!mo.months.length) { setState('mo', '<div class="big">လ မတွေ့ပါ</div>လအမည်ပေးထားသော tab (ဥပမာ 8/25) ကို ဖန်တီးပါ', true); renderChips(); return; }
+      if (!mo.months.length) { setState('mo', '<div class="big">လ မတွေ့ပါ</div>', true); renderChips(); return; }
       busy.mo = false;
       await selectMonth(mo.months[mo.months.length - 1]);
     } catch (e) { fail('mo', e); } finally { busy.mo = false; }
@@ -206,7 +206,7 @@
       card('ရရန်ကျန် စုစုပေါင်း', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · မီတာ ' + fN(O[0]) + ' လုံး · ' + pct(O[2], B[2]));
     $('moRows').innerHTML = rows.map(function (g, i) {
       return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(g.name) + '</td>' + row3(g.b) + row3(g.c) + row3(g.o, true) + '</tr>';
-    }).join('') || '<tr><td colspan="11" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် ဒေတာ မရှိပါ</td></tr>';
+    }).join('') || '<tr><td colspan="11" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် Data မရှိပါ</td></tr>';
     $('moFoot').innerHTML = '<tr><td></td><td class="nm">ALL (စုစုပေါင်း)</td>' + row3(B) + row3(C) + row3(O, true) + '</tr>';
     showContent('mo');
   }
@@ -235,7 +235,7 @@
         '<td class="sep">' + fN(r.dn) + '</td><td>' + fA(r.da) + '</td>' +
         '<td class="sep">' + fN(r.cn) + '</td><td>' + fA(r.ca) + '</td>' +
         '<td class="sep">' + fN(r.dn - r.cn) + '</td><td>' + fA(r.da - r.ca) + '</td></tr>';
-    }).join('') || '<tr><td colspan="8" style="padding:18px;color:var(--text-faint)">ဒေတာ မရှိသေးပါ</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:18px;color:var(--text-faint)">Data မရှိသေးပါ</td></tr>';
     $('debtFoot').innerHTML = '<tr><td></td><td class="nm">စုစုပေါင်း</td>' +
       '<td class="sep">' + fN(T.dn) + '</td><td>' + fA(T.da) + '</td><td class="sep">' + fN(T.cn) + '</td><td>' + fA(T.ca) + '</td>' +
       '<td class="sep hl">' + fN(rn) + '</td><td class="hl">' + fA(ra) + '</td></tr>';
@@ -245,7 +245,7 @@
   $('mainReload').addEventListener('click', function () { loaded.main = null; initMain(); });
   async function initMain() {
     if (busy.main) return; busy.main = true;
-    setState('main', '<div class="big">🔎 လအားလုံးကို ပေါင်းနေသည်...</div>');
+    setState('main', '<div class="big"> လအားလုံးကို ပေါင်းနေသည်...</div>');
     try {
       var d = await api('monthly', { month: '__all__' });
       if (!Array.isArray(d.all)) throw new Error('OLD_SCRIPT');
@@ -299,7 +299,7 @@
     $('mainMonthsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
     $('mainGroups').innerHTML = gorder.map(function (n) { return analysisRow(gmap[n].label, gmap[n].b, gmap[n].c); }).join('');
     $('mainGroupsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
-    $('mainNote').textContent = 'လုံးရေကို လအလိုက် ပေါင်းရင် မီတာတစ်လုံးကို လတိုင်း ထပ်ရေတွက်မိမည်ဖြစ်၍ ဘီလ်အရေအတွက်အဖြစ်သာ ပြထားသည်။ ရရန်ကျန် = တောင်းခံ − ကောက်ခံရ။';
+    $('mainNote').textContent = '';
     showContent('main');
   }
 })();
