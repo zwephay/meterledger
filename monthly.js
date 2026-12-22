@@ -1,8 +1,3 @@
-/* monthly.js — adds a "လချုပ်" tab (monthly summary) to the Meter & Ledger page.
- * Uses the page's existing login (secretKey) and CONFIG.SCRIPT_URL.
- * Load it after the main script (and after rate-sim.js if you use it):
- *   <script src="monthly.js"></script>
- */
 (function () {
   'use strict';
   var tabSingle = document.getElementById('tabSingle');
@@ -90,7 +85,7 @@
     $('moPanel').style.display = 'none'; $('moCards').style.display = 'none';
   }
 
-  /* ---------- tab switching ---------- */
+ 
   function openMo() {
     ['pageSingle', 'pageMulti', 'pageSim'].forEach(function (id) { var e = $(id); if (e) e.style.display = 'none'; });
     page.style.display = '';
@@ -107,7 +102,6 @@
 
   $('moReload').addEventListener('click', function () { cache = {}; loadedKey = null; init(); });
 
-  /* ---------- api ---------- */
   async function api(month) {
     var url = CONFIG.SCRIPT_URL + '?action=monthly&key=' + encodeURIComponent(secretKey);
     if (month) url += '&month=' + encodeURIComponent(month);
@@ -174,7 +168,6 @@
     finally { loading = false; }
   }
 
-  /* ---------- render ---------- */
   function row3(t, redOut) {
     return '<td class="sep">' + fN(t[0]) + '</td><td>' + fU(t[1]) + '</td><td' + (redOut && t[2] > 0 ? ' class="mo-red"' : '') + '>' + fA(t[2]) + '</td>';
   }
