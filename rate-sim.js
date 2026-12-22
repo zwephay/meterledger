@@ -63,6 +63,12 @@
       '</div>' +
       '<div class="panel orange">' +
         '<div class="panel-head">Rate အလိုက် တွက်ချက်မှု</div>' +
+            '<div class="rs-controls">' +
+          '<label>Rate ပြောင်းသော အုပ်စုများတွင် သုံးစွဲမှု ' +
+            '<input type="range" id="rsElastic" min="-20" max="30" step="1" value="0"> ' +
+            '<strong class="mono" id="rsElasticVal">0%</strong></label>' +
+          '<button type="button" class="rs-ghost" id="rsReset">Rate များ မူလအတိုင်း ပြန်ထားမည်</button>' +
+        '</div>' +
         '<div class="rs-scroll"><table><thead><tr>' +
           '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ဖိုး</th>' +
           '<th>Rate အသစ်</th><th>ယူနစ် (အသစ်)</th><th>ယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
