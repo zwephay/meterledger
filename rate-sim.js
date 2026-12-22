@@ -49,11 +49,11 @@
   page.id = 'pageSim'; page.style.display = 'none';
   page.innerHTML =
     '<div class="rs-bar"><div class="rs-meta" id="rsMeta"></div>' +
-    '<button type="button" class="rs-ghost" id="rsReload">ဒေတာ ပြန်ယူမည်</button></div>' +
+    '<button type="button" class="rs-ghost" id="rsReload">Data ပြန်ယူမည်</button></div>' +
     '<div id="rsState" class="state-box" style="display:none"></div>' +
     '<div id="rsContent" style="display:none">' +
       '<div class="rs-hero" aria-live="polite">' +
-        '<div class="lbl">ယူနစ်ကြေး စုစုပေါင်း ကွာခြားချက်</div>' +
+        '<div class="lbl">ယူနစ်ဖိုး စုစုပေါင်း ကွာခြားချက်</div>' +
         '<div class="rs-big zero" id="rsDiff">0</div>' +
         '<div class="rs-sub" id="rsDiffSub"></div>' +
         '<div class="rs-bars">' +
@@ -63,23 +63,17 @@
       '</div>' +
       '<div class="panel orange">' +
         '<div class="panel-head">Rate အလိုက် တွက်ချက်မှု</div>' +
-        '<div class="rs-controls">' +
-          '<label>Rate ပြောင်းသော အုပ်စုများတွင် သုံးစွဲမှု ' +
-            '<input type="range" id="rsElastic" min="-20" max="30" step="1" value="0"> ' +
-            '<strong class="mono" id="rsElasticVal">0%</strong></label>' +
-          '<button type="button" class="rs-ghost" id="rsReset">Rate များ မူလအတိုင်း ပြန်ထားမည်</button>' +
-        '</div>' +
         '<div class="rs-scroll"><table><thead><tr>' +
-          '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ကြေး</th>' +
-          '<th>Rate အသစ်</th><th>ယူနစ် (အသစ်)</th><th>ယူနစ်ကြေး (အသစ်)</th><th>ကွာခြားချက်</th>' +
+          '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ဖိုး</th>' +
+          '<th>Rate အသစ်</th><th>ယူနစ် (အသစ်)</th><th>ယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
         '</tr></thead><tbody id="rsRows"></tbody><tfoot id="rsFoot"></tfoot></table></div>' +
         '<div class="rs-note" id="rsNote"></div>' +
       '</div>' +
       '<div class="rs-gap"></div>' +
       '<div class="panel blue">' +
-        '<div class="panel-head">ဒေတာ စစ်ဆေးရန် (<span id="rsIssueCount">0</span>)</div>' +
-        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>ပြဿနာ</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
-        '<div class="rs-ok" id="rsIssuesOk" style="display:none">ပြဿနာ မတွေ့ပါ</div>' +
+        '<div class="panel-head">Data စစ်ဆေးရန် (<span id="rsIssueCount">0</span>)</div>' +
+        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>Error</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
+        '<div class="rs-ok" id="rsIssuesOk" style="display:none">Error မတွေ့ပါ</div>' +
       '</div>' +
     '</div>';
   main.appendChild(page);
@@ -119,13 +113,13 @@
   async function load() {
     if (loading) return;
     loading = true;
-    setState('<div class="big">🔎 ဒေတာ ယူနေသည်...</div>Customer စာရင်းကို ဖတ်နေပါသည်');
+    setState('<div class="big">Data ယူနေသည်...</div>');
     try {
       var res = await fetch(CONFIG.SCRIPT_URL + '?action=simData&key=' + encodeURIComponent(secretKey));
       if (!res.ok) throw new Error('http ' + res.status);
       var data = await res.json();
       if (data.error === 'unauthorized') {
-        setState('<div class="big">Session သက်တမ်းကုန်သွားပါပြီ</div>ပြန်ဝင်ရောက်ပေးပါ', true);
+        setState('<div class="big"></div>ပြန်ဝင်ရောက်ပေးပါ', true);
         setTimeout(function () { $('logoutBtn').click(); }, 1200);
         return;
       }
@@ -139,9 +133,9 @@
     } catch (err) {
       console.error(err);
       var msg = String(err.message) === 'OLD_SCRIPT'
-        ? 'Apps Script မှာ simData ကို မထည့်ရသေးပါ — sim-endpoint.gs ကို ထည့်ပြီး Deploy ပြန်လုပ်ပါ'
+        ? ''
         : esc(err.message);
-      setState('<div class="big">⚠ ဒေတာ မရပါ</div>' + msg, true);
+      setState('<div class="big">Data မရပါ</div>' + msg, true);
     } finally { loading = false; }
   }
 
@@ -151,7 +145,7 @@
     customers.forEach(function (c) { byCode[c.code] = c; c.eff = c.units * c.mult; });
     customers.forEach(function (c) {
       if (!c.main) return;
-      if (c.main === c.code) issues.push({ c: c, msg: 'ကိုယ်တိုင်ကို main meter အဖြစ် ထည့်ထားသည်' });
+      if (c.main === c.code) issues.push({ c: c, msg: 'ကိုယ်တိုင် main meter အဖြစ် ထည့်ထားသည်' });
       else if (!byCode[c.main]) issues.push({ c: c, msg: 'Main meter ' + c.main + ' သည် စာရင်းထဲ မရှိပါ' });
       else childSum[c.main] = (childSum[c.main] || 0) + c.eff;
     });
@@ -231,9 +225,9 @@
     $('rsVB').textContent = baht(tOld); $('rsVA').textContent = baht(tNew);
 
     $('rsNote').innerHTML =
-      'ယူနစ် = (ကွာခြားယူနစ် × မြှောက်ဖော်ကိန်း) − အခွဲမီတာယူနစ်။<br>' +
-      'ယူနစ်ကြေး = (ယူနစ် × rate) + [(ယူနစ် × rate) × ratio/100] ကို မီတာတစ်လုံးချင်း ကိန်းပြည့် round လုပ်သည်။<br>' +
-      'ဝန်ဆောင်ခ စုစုပေါင်း <strong>' + baht(feeTotal) + '</strong> (ပုံသေ)။ စုစုပေါင်း ကျသင့်ငွေ — အရင် <strong>' + baht(tOld + feeTotal) + '</strong> · အခု <strong>' + baht(tNew + feeTotal) + '</strong>';
+      'ယူနစ် = (ကွာခြားယူနစ် × မြှောက်ဖော်ကိန်း) − နုတ်မီတာယူနစ်။<br>' +
+      'ယူနစ်ကြေး = (ယူနစ် × rate) + ratio <br>' +
+      'ဝန်ဆောင်ခ စုစုပေါင်း <strong>' + baht(feeTotal) + '</strong> စုစုပေါင်း ကျသင့်ငွေ — အရင် <strong>' + baht(tOld + feeTotal) + '</strong> · အခု <strong>' + baht(tNew + feeTotal) + '</strong>';
   }
 
   $('rsElastic').addEventListener('input', update);
