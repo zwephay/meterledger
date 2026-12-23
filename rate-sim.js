@@ -9,7 +9,7 @@
   var KYAT_RATE = 100; 
   var THEAD = '<thead><tr>' +
     '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ဖိုး</th>' +
-    '<th>Rate အသစ်</th><th>ယယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
+    '<th>Rate အသစ်</th><th>ယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
     '</tr></thead>';
 
   var css = [
@@ -82,7 +82,7 @@
       '<div class="rs-gap"></div>' +
       '<div class="panel blue">' +
         '<div class="panel-head">ဒေတာ စစ်ဆေးရန် (<span id="rsIssueCount">0</span>)</div>' +
-        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>ပြဿနာ</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
+        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>Error</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
         '<div class="rs-ok" id="rsIssuesOk" style="display:none">Error မတွေ့ပါ</div>' +
       '</div>' +
     '</div>';
