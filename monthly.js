@@ -1,3 +1,4 @@
+
 (function () {
   'use strict';
   var tabSingle = document.getElementById('tabSingle');
@@ -5,6 +6,8 @@
   var nav = document.querySelector('nav.tabs');
   var main = document.querySelector('main');
   if (!tabSingle || !tabMulti || !nav || !main) return;
+
+  var KYAT_NAME_RE = /ကျပ်/; 
 
   var css = [
     'nav.tabs{overflow-x:auto}',
@@ -58,23 +61,35 @@
   var bar = function (p, btn) { return '<div class="mo-bar"><div class="mo-meta" id="' + p + 'Meta"></div><button type="button" class="mo-ghost" id="' + p + 'Reload">' + btn + '</button></div>'; };
   var stateAndContent = function (p, inner) { return '<div id="' + p + 'State" class="state-box" style="display:none"></div><div id="' + p + 'Content" style="display:none">' + inner + '</div>'; };
 
+  var MOHEAD = '<thead>' +
+    '<tr><th rowspan="2">စဉ်</th><th rowspan="2">အုပ်စုခေါင်းစဉ်</th><th colspan="3" class="g-b sep">တောင်းခံငွေစုစုပေါင်း</th><th colspan="3" class="g-c sep">ကောက်ခံရငွေ</th><th colspan="3" class="g-o sep">ရရန်ကျန်</th></tr>' +
+    '<tr>' + ['g-b', 'g-c', 'g-o'].map(head3).join('') + '</tr></thead>';
+  var KYAT_MO = '<div id="moKyatWrap" style="display:none"><div class="mo-gap"></div>' +
+    '<div class="mo-cards" id="moKyatCards"></div>' +
+    '<div class="panel pink"><div class="panel-head"></div>' +
+    '<div class="mo-scroll"><table class="mo">' + MOHEAD + '<tbody id="moKyatRows"></tbody><tfoot id="moKyatFoot"></tfoot></table></div></div></div>';
+  var KYAT_MAIN = '<div id="mainKyatWrap" style="display:none"><div class="mo-gap"></div>' +
+    '<div class="mo-cards" id="mainKyatCards"></div>' +
+    '<div class="panel pink"><div class="panel-head">ကျပ်ငွေ — လအလိုက် </div>' +
+    '<div class="mo-legend"><span><i style="background:var(--orange-2)"></i>တောင်းခံငွေ</span><span><i style="background:var(--green-2)"></i>ကောက်ခံရငွေ</span></div>' +
+    '<div class="mo-chart" id="mainKyatChart"></div>' +
+    '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>လ</th>' + head8 + '</tr></thead><tbody id="mainKyatMonths"></tbody><tfoot id="mainKyatFoot"></tfoot></table></div></div></div>';
+
   var HTML = {
     mo: bar('mo', 'Data ပြန်ယူမည်') + '<div class="mo-chips" id="moChips"></div>' +
       stateAndContent('mo',
         '<div class="mo-cards" id="moCards"></div>' +
         '<div class="panel orange"><div class="panel-head" id="moHead">လချုပ်</div>' +
-        '<div class="mo-scroll"><table class="mo"><thead>' +
-        '<tr><th rowspan="2">စဉ်</th><th rowspan="2">အုပ်စုခေါင်းစဉ်</th><th colspan="3" class="g-b sep">တောင်းခံငွေစုစုပေါင်း</th><th colspan="3" class="g-c sep">ကောက်ခံရငွေ</th><th colspan="3" class="g-o sep">ရရန်ကျန်</th></tr>' +
-        '<tr>' + ['g-b', 'g-c', 'g-o'].map(head3).join('') + '</tr></thead><tbody id="moRows"></tbody><tfoot id="moFoot"></tfoot></table></div>' +
-        '<div class="mo-note"></div></div>'),
+        '<div class="mo-scroll"><table class="mo">' + MOHEAD + '<tbody id="moRows"></tbody><tfoot id="moFoot"></tfoot></table></div>' +
+        '<div class="mo-note"> </div></div>' + KYAT_MO),
     debt: bar('debt', 'Data ပြန်ယူမည်') +
       stateAndContent('debt',
         '<div class="mo-cards" id="debtCards"></div>' +
         '<div class="panel orange"><div class="panel-head">လအလိုက် ကြွေးကျန်မီတာများအား ကောက်ခံရရှိမှုနှင့် ပတ်သက်သော စာရင်းချုပ်</div>' +
         '<div class="mo-scroll"><table class="mo sm"><thead>' +
-        '<tr><th rowspan="2">စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
+        '<tr><th rowspan="2">လ-စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
         '<tr>' + ['g-b', 'g-c', 'g-o'].map(head2).join('') + '</tr></thead><tbody id="debtRows"></tbody><tfoot id="debtFoot"></tfoot></table></div>' +
-        '<div class="mo-note"></div></div>'),
+        '<div class="mo-note">ကြွေးကျန် (Debt) = Demand − Collections။ စုစုပေါင်း row ကို page က တွက်ပေးသည်။</div></div>'),
     main: bar('main', 'Data ပြန်ယူမည်') +
       stateAndContent('main',
         '<div class="mo-cards" id="mainCards"></div>' +
@@ -83,9 +98,9 @@
         '<div class="mo-chart" id="mainChart"></div>' +
         '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>လ</th>' + head8 + '</tr></thead><tbody id="mainMonths"></tbody><tfoot id="mainMonthsFoot"></tfoot></table></div></div>' +
         '<div class="mo-gap"></div>' +
-        '<div class="panel blue"><div class="panel-head">Line အလိုက် (လအားလုံး ပေါင်း)</div>' +
+        '<div class="panel blue"><div class="panel-head">အုပ်စုအလိုက် (လအားလုံး ပေါင်း)</div>' +
         '<div class="mo-scroll"><table class="mo sm" style="min-width:820px"><thead><tr><th>အုပ်စု</th>' + head8 + '</tr></thead><tbody id="mainGroups"></tbody><tfoot id="mainGroupsFoot"></tfoot></table></div>' +
-        '<div class="mo-note" id="mainNote"></div></div>')
+        '<div class="mo-note" id="mainNote"></div></div>' + KYAT_MAIN)
   };
 
   DEFS.forEach(function (d) {
@@ -103,6 +118,7 @@
   var fU = function (n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 }); };
   var fA = function (n) { return n ? Math.round(n).toLocaleString('en-US') : '-'; };
   var baht = function (n) { return '฿' + fN(Math.round(n)); };
+  var kyat = function (n) { return fN(Math.round(n)) + ' ကျပ်'; };
   var pct = function (a, b) { return b ? (a / b * 100).toFixed(1) + '%' : '—'; };
   var sum3 = function (rows, k) { var t = [0, 0, 0]; rows.forEach(function (r) { t[0] += r[k][0]; t[1] += r[k][1]; t[2] += r[k][2]; }); return t; };
   var minus3 = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
@@ -197,17 +213,26 @@
     } catch (e) { fail('mo', e); } finally { busy.mo = false; }
   }
   function renderMo(d) {
-    var rows = d.groups.map(function (g) { return { name: g.name, b: g.b, c: g.c, o: minus3(g.b, g.c) }; });
+    var all = d.groups.map(function (g, i) { return { no: i + 1, name: g.name, b: g.b, c: g.c, o: minus3(g.b, g.c), k: KYAT_NAME_RE.test(g.name) }; });
+    var rows = all.filter(function (r) { return !r.k; }), krows = all.filter(function (r) { return r.k; });
     var B = sum3(rows, 'b'), C = sum3(rows, 'c'), O = minus3(B, C);
+    var KB = sum3(krows, 'b'), KC = sum3(krows, 'c'), KO = minus3(KB, KC);
+    var line = function (r) { return '<tr><td>' + r.no + '</td><td class="nm">' + esc(r.name) + '</td>' + row3(r.b) + row3(r.c) + row3(r.o, true) + '</tr>'; };
     $('moHead').textContent = 'လချုပ် — ' + d.month;
     $('moCards').innerHTML =
-      card('တောင်းခံငွေ စုစုပေါင်း', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · မီတာ ' + fN(B[0]) + ' လုံး') +
-      card('ကောက်ခံရငွေ စုစုပေါင်း', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
-      card('ရရန်ကျန် စုစုပေါင်း', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · မီတာ ' + fN(O[0]) + ' လုံး · ' + pct(O[2], B[2]));
-    $('moRows').innerHTML = rows.map(function (g, i) {
-      return '<tr><td>' + (i + 1) + '</td><td class="nm">' + esc(g.name) + '</td>' + row3(g.b) + row3(g.c) + row3(g.o, true) + '</tr>';
-    }).join('') || '<tr><td colspan="11" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် Data မရှိပါ</td></tr>';
-    $('moFoot').innerHTML = '<tr><td></td><td class="nm">ALL (စုစုပေါင်း)</td>' + row3(B) + row3(C) + row3(O, true) + '</tr>';
+      card('တောင်းခံငွေ စုစုပေါင်း (ဘတ်)', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · မီတာ ' + fN(B[0]) + ' လုံး') +
+      card('ကောက်ခံရငွေ စုစုပေါင်း (ဘတ်)', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း (ဘတ်)', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · မီတာ ' + fN(O[0]) + ' လုံး · ' + pct(O[2], B[2]));
+    $('moRows').innerHTML = rows.map(line).join('') || '<tr><td colspan="11" style="padding:18px;color:var(--text-faint)">ဒီလအတွက် Data မရှိပါ</td></tr>';
+    $('moFoot').innerHTML = '<tr><td></td><td class="nm">ALL (စုစုပေါင်း — ဘတ်ငွေ)</td>' + row3(B) + row3(C) + row3(O, true) + '</tr>';
+
+    $('moKyatWrap').style.display = krows.length ? 'block' : 'none';
+    $('moKyatCards').innerHTML = !krows.length ? '' :
+      card('တောင်းခံငွေ စုစုပေါင်း (ကျပ်)', kyat(KB[2]), 'o', 'ယူနစ် ' + fU(KB[1]) + ' · မီတာ ' + fN(KB[0]) + ' လုံး') +
+      card('ကောက်ခံရငွေ စုစုပေါင်း (ကျပ်)', kyat(KC[2]), 'g', 'ယူနစ် ' + fU(KC[1]) + ' · တောင်းခံ၏ ' + pct(KC[2], KB[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း (ကျပ်)', kyat(KO[2]), 'r', 'ယူနစ် ' + fU(KO[1]) + ' · မီတာ ' + fN(KO[0]) + ' လုံး · ' + pct(KO[2], KB[2]));
+    $('moKyatRows').innerHTML = krows.map(line).join('');
+    $('moKyatFoot').innerHTML = krows.length > 1 ? '<tr><td></td><td class="nm">စုစုပေါင်း (ကျပ်)</td>' + row3(KB) + row3(KC) + row3(KO, true) + '</tr>' : '';
     showContent('mo');
   }
 
@@ -242,10 +267,11 @@
     showContent('debt');
   }
 
+
   $('mainReload').addEventListener('click', function () { loaded.main = null; initMain(); });
   async function initMain() {
     if (busy.main) return; busy.main = true;
-    setState('main', '<div class="big"> လအားလုံးကို ပေါင်းနေသည်...</div>');
+    setState('main', '<div class="big">လအားလုံးကို ပေါင်းနေသည်...</div>');
     try {
       var d = await api('monthly', { month: '__all__' });
       if (!Array.isArray(d.all)) throw new Error('OLD_SCRIPT');
@@ -279,26 +305,39 @@
     return out + '</svg>';
   }
   function renderMain(all) {
-    var perMonth = all.map(function (m) { return { label: m.month, b: sum3(m.groups, 'b'), c: sum3(m.groups, 'c') }; });
+    var isK = function (g) { return KYAT_NAME_RE.test(g.name); };
+    var notK = function (g) { return !isK(g); };
+    var perMonth = all.map(function (m) { var gs = m.groups.filter(notK); return { label: m.month, b: sum3(gs, 'b'), c: sum3(gs, 'c') }; });
+    var perMonthK = all.map(function (m) { var gs = m.groups.filter(isK); return { label: m.month, b: sum3(gs, 'b'), c: sum3(gs, 'c') }; });
+    var hasK = all.some(function (m) { return m.groups.some(isK); });
     var gmap = {}, gorder = [];
     all.forEach(function (m) {
-      m.groups.forEach(function (g) {
+      m.groups.filter(notK).forEach(function (g) {
         var x = gmap[g.name];
         if (!x) { x = gmap[g.name] = { label: g.name, b: [0, 0, 0], c: [0, 0, 0] }; gorder.push(g.name); }
         for (var k = 0; k < 3; k++) { x.b[k] += g.b[k]; x.c[k] += g.c[k]; }
       });
     });
     var B = sum3(perMonth, 'b'), C = sum3(perMonth, 'c'), O = minus3(B, C);
+    var KB = sum3(perMonthK, 'b'), KC = sum3(perMonthK, 'c'), KO = minus3(KB, KC);
     $('mainMeta').textContent = 'လ ' + perMonth.length + ' လ ပေါင်း' + (perMonth.length ? ' (' + perMonth[0].label + ' – ' + perMonth[perMonth.length - 1].label + ')' : '');
     $('mainCards').innerHTML =
-      card('တောင်းခံ စုစုပေါင်း', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · ဘီလ် ' + fN(B[0]) + ' ခု') +
-      card('ကောက်ခံရ စုစုပေါင်း', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
-      card('ရရန်ကျန် စုစုပေါင်း', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · တောင်းခံ၏ ' + pct(O[2], B[2]));
+      card('တောင်းခံ စုစုပေါင်း (ဘတ်)', baht(B[2]), 'o', 'ယူနစ် ' + fU(B[1]) + ' · ဘီလ် ' + fN(B[0]) + ' ခု') +
+      card('ကောက်ခံရ စုစုပေါင်း (ဘတ်)', baht(C[2]), 'g', 'ယူနစ် ' + fU(C[1]) + ' · တောင်းခံ၏ ' + pct(C[2], B[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း (ဘတ်)', baht(O[2]), 'r', 'ယူနစ် ' + fU(O[1]) + ' · တောင်းခံ၏ ' + pct(O[2], B[2]));
     $('mainChart').innerHTML = perMonth.length ? chartSvg(perMonth) : '<div style="padding:18px;color:var(--text-faint)">ဒေတာ မရှိသေးပါ</div>';
     $('mainMonths').innerHTML = perMonth.map(function (m) { return analysisRow(m.label, m.b, m.c); }).join('');
-    $('mainMonthsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
+    $('mainMonthsFoot').innerHTML = analysisFoot('စုစုပေါင်း (ဘတ်)', B, C);
     $('mainGroups').innerHTML = gorder.map(function (n) { return analysisRow(gmap[n].label, gmap[n].b, gmap[n].c); }).join('');
-    $('mainGroupsFoot').innerHTML = analysisFoot('စုစုပေါင်း', B, C);
+    $('mainGroupsFoot').innerHTML = analysisFoot('စုစုပေါင်း (ဘတ်)', B, C);
+    $('mainKyatWrap').style.display = hasK ? 'block' : 'none';
+    $('mainKyatCards').innerHTML = !hasK ? '' :
+      card('တောင်းခံ စုစုပေါင်း (ကျပ်)', kyat(KB[2]), 'o', 'ယူနစ် ' + fU(KB[1]) + ' · ဘီလ် ' + fN(KB[0]) + ' ခု') +
+      card('ကောက်ခံရ စုစုပေါင်း (ကျပ်)', kyat(KC[2]), 'g', 'ယူနစ် ' + fU(KC[1]) + ' · တောင်းခံ၏ ' + pct(KC[2], KB[2])) +
+      card('ရရန်ကျန် စုစုပေါင်း (ကျပ်)', kyat(KO[2]), 'r', 'ယူနစ် ' + fU(KO[1]) + ' · တောင်းခံ၏ ' + pct(KO[2], KB[2]));
+    $('mainKyatChart').innerHTML = hasK && perMonthK.length ? chartSvg(perMonthK) : '';
+    $('mainKyatMonths').innerHTML = hasK ? perMonthK.map(function (m) { return analysisRow(m.label, m.b, m.c); }).join('') : '';
+    $('mainKyatFoot').innerHTML = hasK ? analysisFoot('စုစုပေါင်း (ကျပ်)', KB, KC) : '';
     $('mainNote').textContent = '';
     showContent('main');
   }
