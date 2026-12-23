@@ -9,8 +9,20 @@
   const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
   const fmt = (n) => n === null ? '<span class="empty-cell">—</span>' : n.toLocaleString('en-US', { maximumFractionDigits: 3 });
 
-  const isKyat = (code) => String(code).startsWith('15');   
+  const isKyat = (code) => String(code).startsWith('15');  
   const money = (n, kyat) => n === null ? fmt(n) : (kyat ? fmt(n) + ' ကျပ်' : '฿' + fmt(n));
+
+
+  function parseDMY(s) {
+    const m = String(s).trim().match(/^(\d{1,2})[\/\-.\s](\d{1,2})[\/\-.\s](\d{2}|\d{4})$/);
+    if (!m) return null;
+    let d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+    if (y < 100) y += 2000;
+    const dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return { d, mo, y };
+  }
+
 
   const btn = document.createElement('button');
   btn.className = 'tab-btn'; btn.type = 'button'; btn.id = 'tabDaily';
@@ -23,7 +35,7 @@
   page.id = 'pageDaily'; page.style.display = 'none';
   page.innerHTML = `
     <div class="search-row">
-      <input id="dailyDate" type="date" style="font-family:'IBM Plex Mono',monospace;">
+      <input id="dailyDate" type="text" autocomplete="off" placeholder="" style="font-family:'IBM Plex Mono',monospace;">
       <button id="dailyGo" type="button"><span>ရှာမည်</span></button>
     </div>
     <div class="hint"></div>
@@ -42,7 +54,7 @@
   const head = page.querySelector('#dailyHead');
 
   const t = new Date();
-  dateEl.value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  dateEl.value = `${t.getDate()}/${t.getMonth() + 1}/${t.getFullYear()}`;
 
   btn.addEventListener('click', () => {
     [...main.children].forEach((el) => { el.style.display = el === page ? '' : 'none'; });
@@ -60,9 +72,14 @@
   }
 
   async function run() {
-    if (!dateEl.value) return;
-    const [y, m, d] = dateEl.value.split('-').map(Number);
-    const ds = `${d}/${m}/${y}`;
+    const p = parseDMY(dateEl.value);
+    if (!p) {
+      panel.style.display = 'none';
+      showState('<div class="big"></div>', true);
+      return;
+    }
+    const ds = `${p.d}/${p.mo}/${p.y}`;
+    dateEl.value = ds;
 
     goBtn.disabled = true;
     panel.style.display = 'none';
@@ -131,7 +148,7 @@
       panel.style.display = 'block';
     } catch (err) {
       console.error(err);
-      showState('<div class="big"> ချိတ်ဆက်၍ မရပါ</div>Network ပြန်စစ်ပေးပါ', true);
+      showState('<div class="big"> ချိတ်ဆက်၍ မရပါ</div>Network  ပြန်စစ်ပေးပါ', true);
     } finally {
       goBtn.disabled = false;
     }
