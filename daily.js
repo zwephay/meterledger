@@ -126,7 +126,7 @@
 
       const footRow = (label, T, kyat) => T.n === 0 ? '' : `
         <tr style="background:var(--orange-bg);font-weight:700;font-family:'IBM Plex Mono',monospace;">
-          <td colspan="5" style="padding:10px 12px;text-align:right;">${label} (မီတာ ${T.codes.size} လုံး / ${T.n} လ)</td>
+          <td colspan="5" style="padding:10px 12px;text-align:right;">${label} (မီတာ ${T.codes.size} လုံး )</td>
           <td></td>
           <td>${fmt(T.unit)}</td>
           <td>${money(T.cost, kyat)}</td>
