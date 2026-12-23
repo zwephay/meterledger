@@ -6,6 +6,11 @@
   var main = document.querySelector('main');
   if (!tabSingle || !tabMulti || !nav || !main) return;
 
+  var KYAT_RATE = 100; 
+  var THEAD = '<thead><tr>' +
+    '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ဖိုး</th>' +
+    '<th>Rate အသစ်</th><th>ယယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
+    '</tr></thead>';
 
   var css = [
     '.rs-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}',
@@ -26,7 +31,7 @@
     '.rs-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 16px;background:linear-gradient(180deg,var(--orange-bg),var(--card-bg));border-bottom:1px solid var(--border-soft);font-size:13px}',
     '.rs-controls input[type=range]{width:170px;vertical-align:middle;accent-color:var(--orange-2)}',
     '.rs-scroll{overflow-x:auto}',
-    '.rs-scroll table{min-width:760px}',
+    '.rs-scroll table{min-width:660px}',
     '.rs-in{width:84px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;background:var(--card-bg-2);text-align:right;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--text)}',
     '.rs-in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,120,31,.13)}',
     '.rs-in.ch{border-color:var(--orange-2);background:var(--orange-bg)}',
@@ -40,7 +45,6 @@
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-
   var tabSim = document.createElement('button');
   tabSim.className = 'tab-btn'; tabSim.id = 'tabSim'; tabSim.type = 'button'; tabSim.textContent = 'Rate တွက်ရန်';
   nav.appendChild(tabSim);
@@ -53,7 +57,7 @@
     '<div id="rsState" class="state-box" style="display:none"></div>' +
     '<div id="rsContent" style="display:none">' +
       '<div class="rs-hero" aria-live="polite">' +
-        '<div class="lbl">ယူနစ်ဖိုး စုစုပေါင်း ကွာခြားချက်</div>' +
+        '<div class="lbl">ယူနစ်ဖိုး စုစုပေါင်း ကွာခြားချက် (ဘတ်ငွေ)</div>' +
         '<div class="rs-big zero" id="rsDiff">0</div>' +
         '<div class="rs-sub" id="rsDiffSub"></div>' +
         '<div class="rs-bars">' +
@@ -63,22 +67,22 @@
       '</div>' +
       '<div class="panel orange">' +
         '<div class="panel-head">Rate အလိုက် တွက်ချက်မှု</div>' +
-            '<div class="rs-controls">' +
-          '<label>Rate ပြောင်းသော အုပ်စုများတွင် သုံးစွဲမှု ' +
-            '<input type="range" id="rsElastic" min="-20" max="30" step="1" value="0"> ' +
-            '<strong class="mono" id="rsElasticVal">0%</strong></label>' +
+        '<div class="rs-controls">' +
           '<button type="button" class="rs-ghost" id="rsReset">Rate များ မူလအတိုင်း ပြန်ထားမည်</button>' +
         '</div>' +
-        '<div class="rs-scroll"><table><thead><tr>' +
-          '<th>လက်ရှိ rate</th><th>Customer</th><th>ယူနစ်</th><th>လက်ရှိ ယူနစ်ဖိုး</th>' +
-          '<th>Rate အသစ်</th><th>ယူနစ် (အသစ်)</th><th>ယူနစ်ဖိုး (အသစ်)</th><th>ကွာခြားချက်</th>' +
-        '</tr></thead><tbody id="rsRows"></tbody><tfoot id="rsFoot"></tfoot></table></div>' +
+        '<div class="rs-scroll"><table>' + THEAD + '<tbody id="rsRows"></tbody><tfoot id="rsFoot"></tfoot></table></div>' +
         '<div class="rs-note" id="rsNote"></div>' +
       '</div>' +
+      '<div id="rsKyatWrap" style="display:none"><div class="rs-gap"></div>' +
+        '<div class="panel pink">' +
+          '<div class="panel-head">မြန်မာကျပ် (Rate ' + KYAT_RATE + ') </div>' +
+          '<div class="rs-scroll"><table>' + THEAD + '<tbody id="rsKyatRows"></tbody></table></div>' +
+          '<div class="rs-note" id="rsKyatNote"></div>' +
+        '</div></div>' +
       '<div class="rs-gap"></div>' +
       '<div class="panel blue">' +
-        '<div class="panel-head">Data စစ်ဆေးရန် (<span id="rsIssueCount">0</span>)</div>' +
-        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>Error</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
+        '<div class="panel-head">ဒေတာ စစ်ဆေးရန် (<span id="rsIssueCount">0</span>)</div>' +
+        '<div class="rs-scroll"><table class="rs-issues" style="min-width:520px"><thead><tr><th>Code</th><th>အမည်</th><th>ပြဿနာ</th></tr></thead><tbody id="rsIssues"></tbody></table></div>' +
         '<div class="rs-ok" id="rsIssuesOk" style="display:none">Error မတွေ့ပါ</div>' +
       '</div>' +
     '</div>';
@@ -88,11 +92,12 @@
   var fmt = function (n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); };
   var baht = function (n) { return '฿' + fmt(n); };
   var sgn = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + '฿' + fmt(Math.abs(n)); };
+  var kyat = function (n) { return fmt(n) + ' ကျပ်'; };
+  var sgnK = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) + ' ကျပ်'; };
   var rnd = function (x) { return Math.round(Math.round(x * 1e6) / 1e6); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-
-  var customers = [], groups = [], issues = [], feeTotal = 0, newRates = {};
+  var customers = [], groups = [], issues = [], feeTotal = 0, feeKyat = 0, newRates = {};
   var loadedKey = null, loading = false;
 
   function setState(html, isError) {
@@ -147,7 +152,7 @@
 
   function prepare() {
     var byCode = {}, childSum = {}, byRate = {};
-    issues = []; feeTotal = 0; newRates = {};
+    issues = []; feeTotal = 0; feeKyat = 0; newRates = {};
     customers.forEach(function (c) { byCode[c.code] = c; c.eff = c.units * c.mult; });
     customers.forEach(function (c) {
       if (!c.main) return;
@@ -163,22 +168,25 @@
       var g = byRate[c.rate] || (byRate[c.rate] = { rate: c.rate, count: 0, units: 0, oldAmt: 0, items: [] });
       g.items.push(c); g.count++; g.units += net;
       g.oldAmt += rnd(net * c.rate * (1 + c.ratio));
-      feeTotal += c.fee;
+      if (c.rate === KYAT_RATE) feeKyat += c.fee; else feeTotal += c.fee;
     });
     groups = Object.keys(byRate).map(function (k) { return byRate[k]; }).sort(function (a, b) { return a.rate - b.rate; });
     groups.forEach(function (g) { newRates[g.rate] = g.rate; });
   }
 
+
   function buildTable() {
-    var tb = $('rsRows'); tb.innerHTML = '';
+    $('rsRows').innerHTML = ''; $('rsKyatRows').innerHTML = '';
     groups.forEach(function (g) {
+      var isK = g.rate === KYAT_RATE, money = isK ? kyat : baht, tb = isK ? $('rsKyatRows') : $('rsRows');
+      g.isK = isK; g.money = money; g.sg = isK ? sgnK : sgn;
       var tr = document.createElement('tr');
       tr.innerHTML =
-        '<td>' + fmt(g.rate) + '</td><td>' + fmt(g.count) + '</td><td>' + fmt(g.units) + '</td><td>' + baht(g.oldAmt) + '</td>' +
+        '<td>' + fmt(g.rate) + '</td><td>' + fmt(g.count) + '</td><td>' + fmt(g.units) + '</td><td>' + money(g.oldAmt) + '</td>' +
         '<td><input class="rs-in" type="number" step="0.01" min="0" inputmode="decimal" value="' + g.rate + '" aria-label="Rate အသစ် (လက်ရှိ ' + g.rate + ')"></td>' +
-        '<td></td><td></td><td></td>';
+        '<td></td><td></td>';
       var inp = tr.querySelector('input'), cells = tr.querySelectorAll('td');
-      g.inp = inp; g.cNU = cells[5]; g.cNA = cells[6]; g.cD = cells[7];
+      g.inp = inp; g.cNA = cells[5]; g.cD = cells[6];
       inp.addEventListener('input', function () {
         var v = parseFloat(inp.value);
         newRates[g.rate] = isNaN(v) ? g.rate : v;
@@ -197,48 +205,50 @@
   }
 
   function update() {
-    var p = Number($('rsElastic').value) / 100;
-    $('rsElasticVal').textContent = ($('rsElastic').value > 0 ? '+' : '') + $('rsElastic').value + '%';
-    $('rsMeta').textContent = 'Customer ' + fmt(customers.length) + ' ဦး · Rate ' + groups.length + ' မျိုး';
-
-    var tU = 0, tNU = 0, tOld = 0, tNew = 0;
+    var tU = 0, tC = 0, tOld = 0, tNew = 0, kOld = 0, kNew = 0, hasK = false;
     groups.forEach(function (g) {
-      var nr = newRates[g.rate], changed = nr !== g.rate, f = changed ? 1 + p : 1, newAmt = 0;
+      var nr = newRates[g.rate], changed = nr !== g.rate, newAmt = 0;
       for (var k = 0; k < g.items.length; k++) {
         var it = g.items[k];
-        newAmt += rnd(it.net * f * nr * (1 + it.ratio));
+        newAmt += rnd(it.net * nr * (1 + it.ratio));
       }
-      var nu = g.units * f, d = newAmt - g.oldAmt;
-      tU += g.units; tNU += nu; tOld += g.oldAmt; tNew += newAmt;
+      var d = newAmt - g.oldAmt;
+      if (g.isK) { hasK = true; kOld += g.oldAmt; kNew += newAmt; }
+      else { tU += g.units; tC += g.count; tOld += g.oldAmt; tNew += newAmt; }
       g.inp.classList.toggle('ch', changed);
-      g.cNU.textContent = fmt(nu);
-      g.cNA.textContent = baht(newAmt);
-      g.cD.textContent = changed ? sgn(d) : '—';
+      g.cNA.textContent = g.money(newAmt);
+      g.cD.textContent = changed ? g.sg(d) : '—';
       g.cD.className = d < 0 ? 'rs-neg' : d > 0 ? 'rs-pos' : '';
     });
+    var kC = 0; groups.forEach(function (g) { if (g.isK) kC += g.count; });
+    $('rsMeta').textContent = 'Customer ' + fmt(tC) + ' ဦး (ဘတ်)' + (hasK ? ' + ' + fmt(kC) + ' ဦး (ကျပ်)' : '') + ' · Rate ' + groups.length + ' မျိုး';
 
-    var diff = tNew - tOld, pct = tOld ? diff / tOld * 100 : 0, zero = Math.abs(diff) < 0.5;
-    $('rsFoot').innerHTML = '<tr class="rs-foot"><td>စုစုပေါင်း</td><td>' + fmt(customers.length) + '</td><td>' + fmt(tU) + '</td><td>' + baht(tOld) +
-      '</td><td></td><td>' + fmt(tNU) + '</td><td>' + baht(tNew) + '</td><td class="' + (diff < 0 ? 'rs-neg' : diff > 0 ? 'rs-pos' : '') + '">' + (zero ? '—' : sgn(diff)) + '</td></tr>';
+    var diff = tNew - tOld, pct = tOld ? diff / tOld * 100 : 0, zero = Math.abs(diff) < 0.5, kDiff = kNew - kOld;
+    $('rsFoot').innerHTML = '<tr class="rs-foot"><td>စုစုပေါင်း (ဘတ်)</td><td>' + fmt(tC) + '</td><td>' + fmt(tU) + '</td><td>' + baht(tOld) +
+      '</td><td></td><td>' + baht(tNew) + '</td><td class="' + (diff < 0 ? 'rs-neg' : diff > 0 ? 'rs-pos' : '') + '">' + (zero ? '—' : sgn(diff)) + '</td></tr>';
 
     var big = $('rsDiff');
     big.textContent = zero ? '0' : sgn(diff);
     big.className = 'rs-big ' + (zero ? 'zero' : diff < 0 ? 'down' : 'up');
-    $('rsDiffSub').textContent = zero ? 'Rate အသစ်ကို အောက်ဇယားမှာ ရိုက်ထည့်ပါ။'
+    $('rsDiffSub').textContent = zero
+      ? (Math.abs(kDiff) >= 0.5 ? 'ဘတ်ငွေ ပြောင်းလဲမှု မရှိပါ — ကျပ် ကွာခြားချက်ကို အောက်ဇယားတွင် ကြည့်ပါ။' : 'Rate အသစ်ကို အောက်ဇယားမှာ ရိုက်ထည့်ပါ။')
       : (diff < 0 ? 'ဝင်ငွေ လျော့မည် ' : 'ဝင်ငွေ တိုးမည် ') + '(' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct).toFixed(2) + '%)';
     var max = Math.max(tOld, tNew, 1);
     $('rsBarB').style.width = (tOld / max * 100) + '%'; $('rsBarA').style.width = (tNew / max * 100) + '%';
     $('rsVB').textContent = baht(tOld); $('rsVA').textContent = baht(tNew);
 
     $('rsNote').innerHTML =
-      'ယူနစ် = (ကွာခြားယူနစ် × မြှောက်ဖော်ကိန်း) − နုတ်မီတာယူနစ်။<br>' +
-      'ယူနစ်ကြေး = (ယူနစ် × rate) + ratio <br>' +
-      'ဝန်ဆောင်ခ စုစုပေါင်း <strong>' + baht(feeTotal) + '</strong> စုစုပေါင်း ကျသင့်ငွေ — အရင် <strong>' + baht(tOld + feeTotal) + '</strong> · အခု <strong>' + baht(tNew + feeTotal) + '</strong>';
+      'ယူနစ် = (ကွာခြားယူနစ် × မြှောက်ဖော်ကိန်း) − အခွဲမီတာယူနစ်။<br>' +
+      'ယူနစ်ကြေး = (ယူနစ် × rate) + ratio<br>' +
+      'ဝန်ဆောင်ခ စုစုပေါင်း (ဘတ်) <strong>' + baht(feeTotal) + '</strong> ။ စုစုပေါင်း ကျသင့်ငွေ (ဘတ်) — အရင် <strong>' + baht(tOld + feeTotal) + '</strong> · အခု <strong>' + baht(tNew + feeTotal) + '</strong>' +
+      (hasK ? '<br>Rate ' + KYAT_RATE + ' (မြန်မာကျပ်)' : '');
+
+    $('rsKyatWrap').style.display = hasK ? 'block' : 'none';
+    $('rsKyatNote').innerHTML = 'ဝန်ဆောင်ခ (ကျပ်) <strong>' + kyat(feeKyat) + '</strong>။ စုစုပေါင်း ကျသင့်ငွေ (ကျပ်) — အရင် <strong>' + kyat(kOld + feeKyat) + '</strong> · အခု <strong>' + kyat(kNew + feeKyat) + '</strong>';
   }
 
-  $('rsElastic').addEventListener('input', update);
   $('rsReset').addEventListener('click', function () {
     groups.forEach(function (g) { newRates[g.rate] = g.rate; g.inp.value = g.rate; });
-    $('rsElastic').value = 0; update();
+    update();
   });
 })();
