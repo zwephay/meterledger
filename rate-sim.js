@@ -241,7 +241,7 @@
       'ယူနစ် = (ကွာခြားယူနစ် × မြှောက်ဖော်ကိန်း) − အခွဲမီတာယူနစ်။<br>' +
       'ယူနစ်ကြေး = (ယူနစ် × rate) + ratio<br>' +
       'ဝန်ဆောင်ခ စုစုပေါင်း (ဘတ်) <strong>' + baht(feeTotal) + '</strong> ။ စုစုပေါင်း ကျသင့်ငွေ (ဘတ်) — အရင် <strong>' + baht(tOld + feeTotal) + '</strong> · အခု <strong>' + baht(tNew + feeTotal) + '</strong>' +
-      (hasK ? '<br>Rate ' + KYAT_RATE + ' (မြန်မာကျပ်)' : '');
+      (hasK ? '' : '');
 
     $('rsKyatWrap').style.display = hasK ? 'block' : 'none';
     $('rsKyatNote').innerHTML = 'ဝန်ဆောင်ခ (ကျပ်) <strong>' + kyat(feeKyat) + '</strong>။ စုစုပေါင်း ကျသင့်ငွေ (ကျပ်) — အရင် <strong>' + kyat(kOld + feeKyat) + '</strong> · အခု <strong>' + kyat(kNew + feeKyat) + '</strong>';
