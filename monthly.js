@@ -89,7 +89,7 @@
         '<div class="mo-scroll"><table class="mo sm"><thead>' +
         '<tr><th rowspan="2">လ-စဉ်</th><th rowspan="2">တောင်းခံလ</th><th colspan="2" class="g-b sep">ကြွေးကျန် (Debt - Demand)</th><th colspan="2" class="g-c sep">ကောက်ခံရရှိ (Debt - Collections)</th><th colspan="2" class="g-o sep">ကြွေးကျန် (Debt)</th></tr>' +
         '<tr>' + ['g-b', 'g-c', 'g-o'].map(head2).join('') + '</tr></thead><tbody id="debtRows"></tbody><tfoot id="debtFoot"></tfoot></table></div>' +
-        '<div class="mo-note">ကြွေးကျန် (Debt) = Demand − Collections။ စုစုပေါင်း row ကို page က တွက်ပေးသည်။</div></div>'),
+        '<div class="mo-note"></div></div>'),
     main: bar('main', 'Data ပြန်ယူမည်') +
       stateAndContent('main',
         '<div class="mo-cards" id="mainCards"></div>' +
