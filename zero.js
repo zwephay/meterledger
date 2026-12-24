@@ -59,7 +59,7 @@
   const page = document.createElement('div');
   page.id = 'pageZero'; page.style.display = 'none';
   page.innerHTML = `
-    <div class="zr-toolbar"><button type="button" class="zr-act" id="zrRefresh">Data ပြန်ယူမည်/button></div>
+    <div class="zr-toolbar"><button type="button" class="zr-act" id="zrRefresh">Data ပြန်ယူမည်</button></div>
     <div id="zrBody"></div>`;
   main.appendChild(page);
   const bodyEl = page.querySelector('#zrBody');
