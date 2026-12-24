@@ -59,7 +59,7 @@
   const page = document.createElement('div');
   page.id = 'pageZero'; page.style.display = 'none';
   page.innerHTML = `
-    <div class="zr-toolbar"><button type="button" class="zr-act" id="zrRefresh">↻ Refresh</button></div>
+    <div class="zr-toolbar"><button type="button" class="zr-act" id="zrRefresh">Data ပြန်ယူမည် </button></div>
     <div id="zrBody"></div>`;
   main.appendChild(page);
   const bodyEl = page.querySelector('#zrBody');
@@ -77,10 +77,9 @@
   });
   page.querySelector('#zrRefresh').addEventListener('click', () => load(true));
 
-
   async function load(force) {
     if (state.loaded && !force) return;
-    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Data ကို ဖတ်နေပါသည်</div>';
+    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Data ဖတ်နေပါသည်</div>';
     try {
       const res = await fetch(`${apiUrl()}?action=zero&key=${encodeURIComponent(apiKey())}`);
       const data = await res.json();
@@ -106,6 +105,7 @@
       bodyEl.innerHTML = '<div class="state-box error"><div class="big"></div>Network ကို ပြန်စစ်ပေးပါ</div>';
     }
   }
+
 
   function render() {
     const rows = state.rows;
@@ -180,7 +180,6 @@
                 <button type="button" data-m="exact" class="${state.mode === 'exact' ? 'active' : ''}">အတိအကျ</button>
                 <button type="button" data-m="atleast" class="${state.mode === 'atleast' ? 'active' : ''}">အနည်းဆုံး (နှင့်အထက်)</button>
               </div>
-              <button type="button" class="zr-act" id="zrCsv">⬇ CSV</button>
             </div>
             <div class="zr-reshead" id="zrResHead"></div>
             <div class="zr-scroll"><table class="zr-table" id="zrResTable"></table></div>
@@ -223,7 +222,6 @@
       </tr>`).join('')}</tbody>`;
   }
 
-
   page.addEventListener('change', (e) => {
     if (e.target.id === 'zrSel') {
       state.sel = Number(e.target.value);
@@ -246,7 +244,6 @@
       page.querySelector('#zrPick').scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (e.target.closest('#zrCsv')) exportCsv();
   });
 
   function syncRows() {
@@ -255,14 +252,4 @@
     });
   }
 
-  function exportCsv() {
-    const list = current();
-    const head = ['Code', 'အမည်', 'လိပ်စာ', 'လိုင်း', 'ကြိမ်ရေ', 'လများ'];
-    const lines = [head].concat(list.map((r) => [r.code, r.name, r.addr, r.line, r.count, r.months.join(' | ')]));
-    const csv = '\ufeff' + lines.map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `zero-${state.mode === 'exact' ? '' : 'min-'}${state.sel}.csv`;
-    document.body.appendChild(a); a.click(); a.remove();
-  }
 })();
