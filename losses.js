@@ -3,10 +3,7 @@
   const main = document.querySelector('main');
   if (!nav || !main) return;
 
-
-  const CUR = '฿';       
-
-
+  const CUR = '฿';        
   const apiUrl = () => (typeof CONFIG !== 'undefined' ? CONFIG.SCRIPT_URL : window.SCRIPT_URL);
   const apiKey = () => (typeof secretKey !== 'undefined' ? secretKey : window.TOKEN);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,7 +16,6 @@
     : n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
   const money = (n) => (n === null || n === undefined) ? '—' : (n < 0 ? '−' : '') + CUR + f(Math.abs(n), 0);
   const pct = (n) => (n === null || n === undefined) ? '—' : n.toFixed(2) + '%';
-
 
   const css = document.createElement('style');
   css.textContent = `
@@ -62,6 +58,7 @@
   `;
   document.head.appendChild(css);
 
+
   const btn = document.createElement('button');
   btn.className = 'tab-btn'; btn.type = 'button'; btn.id = 'tabLosses';
   btn.textContent = 'Losses စာရင်း';
@@ -78,8 +75,7 @@
         <button type="button" data-r="6">နောက်ဆုံး ၆ လ</button>
       </div>
       <div class="ls-acts">
-        <button type="button" class="ls-act" id="lsRefresh">↻ Refresh</button>
-        <button type="button" class="ls-act" id="lsCsv">⬇ CSV</button>
+        <button type="button" class="ls-act" id="lsRefresh"> Data ပြန်ယူမည် </button>
       </div>
     </div>
     <div id="lsBody"></div>`;
@@ -110,9 +106,7 @@
     if (state.loaded) render();
   });
   page.querySelector('#lsRefresh').addEventListener('click', () => load(true));
-  page.querySelector('#lsCsv').addEventListener('click', () => { if (state.loaded) exportCsv(visible()); });
 
-  /* tooltip (event delegation) */
   page.addEventListener('mouseover', (e) => {
     const t = e.target.closest('[data-tip]');
     if (!t) return;
@@ -143,7 +137,7 @@
 
   async function load(force) {
     if (state.loaded && !force) return;
-    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Losses Data ဖတ်နေပါသည်</div>';
+    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Losses Data ကို ဖတ်နေပါသည်</div>';
     try {
       const res = await fetch(`${apiUrl()}?action=losses&key=${encodeURIComponent(apiKey())}`);
       const data = await res.json();
@@ -161,10 +155,9 @@
       render();
     } catch (err) {
       console.error(err);
-      bodyEl.innerHTML = '<div class="state-box error"><div class="big">ချိတ်ဆက်၍ မရပါ</div>Networkကို ပြန်စစ်ပေးပါ</div>';
+      bodyEl.innerHTML = '<div class="state-box error"><div class="big"></div>Network ပြန်စစ်ပေးပါ</div>';
     }
   }
-
 
   let gid = 0;
   function niceStep(raw) {
@@ -251,6 +244,7 @@
       ? `<div class="ls-legend">${o.series.map((se) => `<span><i style="background:${se.color}"></i>${esc(se.name)}</span>`).join('')}</div>` : '';
     return legend + s;
   }
+
 
   function render() {
     const rows = visible();
@@ -358,13 +352,4 @@
       </div>`;
   }
 
-  function exportCsv(rows) {
-    const head = ['လ', 'ဝယ်ယူနစ်', 'ရောင်းယူနစ်', 'Losses', 'Losses %', 'ပေးချေငွေ', 'ကောက်ခံရငွေ', 'ခြားနားချက်'];
-    const lines = [head].concat(rows.map((r) => [r.month, r.bought, r.sold, r.loss, r.pct === null ? '' : r.pct.toFixed(2), r.paid, r.coll, r.bal]));
-    const csv = '\ufeff' + lines.map((l) => l.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'losses.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-  }
 })();
