@@ -62,7 +62,7 @@
   });
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.tab-btn');
-    if (b && b !== btn) page.style.display = 'none';
+    if (b && b !== btn) { page.style.display = 'none'; btn.classList.remove('active'); }
   });
 
   function showState(html, isError) {
