@@ -75,7 +75,7 @@
   page.innerHTML = `
     <div class="ti-toolbar">
       <label>လ <select id="tiMonth"><option>—</option></select></label>
-      <button type="button" class="ti-act" id="tiRefresh">↻ Refresh</button>
+      <button type="button" class="ti-act" id="tiRefresh">Data ပြန်ယူမည် </button>
     </div>
     <div id="tiBody"></div>`;
   main.appendChild(page);
