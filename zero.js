@@ -17,13 +17,11 @@
     #pageZero .zr-act:hover,#pageZero .zr-seg button:hover{border-color:var(--gold);color:var(--gold)}
     #pageZero .zr-seg{display:flex;gap:6px;flex-wrap:wrap}
     #pageZero .zr-seg button.active{background:var(--green-2);border-color:var(--green-2);color:#fff}
-    #pageZero .zr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-    #pageZero .zr-kpi{position:relative;overflow:hidden;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;
-      padding:14px 16px 14px 20px;box-shadow:var(--shadow-card)}
-    #pageZero .zr-kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent,var(--gold))}
-    #pageZero .zr-kpi .lbl{font-size:11.5px;color:var(--text-muted);font-weight:600}
-    #pageZero .zr-kpi .val{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:700;margin-top:6px}
-    #pageZero .zr-kpi .sub{font-size:11.5px;color:var(--text-faint);margin-top:4px}
+    #pageZero .zr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+    #pageZero .zr-kpi{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-card)}
+    #pageZero .zr-kpi .lbl{font-size:13px;color:var(--text-muted)}
+    #pageZero .zr-kpi .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;margin-top:10px;color:var(--accent,var(--text));word-break:break-word}
+    #pageZero .zr-kpi .sub{font-size:12.5px;color:var(--text-faint);margin-top:6px;line-height:1.5}
     #pageZero .zr-stack{display:flex;flex-direction:column;gap:18px}
     #pageZero .zr-scroll{max-height:420px;overflow:auto}
     #pageZero table.zr-table{width:100%;border-collapse:collapse;font-size:12.8px}
@@ -79,19 +77,20 @@
   });
   page.querySelector('#zrRefresh').addEventListener('click', () => load(true));
 
+
   async function load(force) {
     if (state.loaded && !force) return;
-    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Data ဖတ်နေပါသည်</div>';
+    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Data ကို ဖတ်နေပါသည်</div>';
     try {
       const res = await fetch(`${apiUrl()}?action=zero&key=${encodeURIComponent(apiKey())}`);
       const data = await res.json();
       if (data.error === 'unauthorized') {
-        bodyEl.innerHTML = '<div class="state-box error"><div class="big">/div>ပြန်ဝင်ရောက်ပေးပါ</div>';
+        bodyEl.innerHTML = '<div class="state-box error"><div class="big"></div>ပြန်ဝင်ရောက်ပေးပါ</div>';
         setTimeout(() => document.getElementById('logoutBtn').click(), 1200);
         return;
       }
       if (data.error) {
-        bodyEl.innerHTML = `<div class="state-box error"><div class="big">${esc(data.error)}</div>"zero" sheet ကို စစ်ပေးပါ</div>`;
+        bodyEl.innerHTML = `<div class="state-box error"><div class="big"> ${esc(data.error)}</div>"zero" sheet ကို စစ်ပေးပါ</div>`;
         return;
       }
       state.months = data.months || [];
@@ -138,10 +137,26 @@
 
     bodyEl.innerHTML = `
       <div class="zr-kpis">
-        <div class="zr-kpi" style="--accent:#5c9740"><div class="lbl">Zero ဖြစ်ဖူးသော မီတာ</div><div class="val">${total.toLocaleString('en-US')}</div><div class="sub">လုံး (အနည်းဆုံး ၁ ကြိမ်)</div></div>
-        <div class="zr-kpi" style="--accent:#b3423f"><div class="lbl">အများဆုံး ကြိမ်ရေ</div><div class="val">${maxN}</div><div class="sub">${(buckets[maxN] || 0).toLocaleString('en-US')} လုံး</div></div>
-        <div class="zr-kpi" style="--accent:#d47b39"><div class="lbl">ပျမ်းမျှ ကြိမ်ရေ</div><div class="val">${avg.toFixed(2)}</div><div class="sub">မီတာတစ်လုံးလျှင်</div></div>
-        <div class="zr-kpi" style="--accent:#3f5f9e"><div class="lbl">စစ်ထားသော လ</div><div class="val">${state.months.length}</div><div class="sub">zero sheet ထဲက လများ</div></div>
+        <div class="zr-kpi" style="--accent:var(--green-text)">
+          <div class="lbl">Zero ဖြစ်ဖူးသော မီတာ စုစုပေါင်း</div>
+          <div class="val">${total.toLocaleString('en-US')}</div>
+          <div class="sub">လုံး · အနည်းဆုံး ၁ ကြိမ်</div>
+        </div>
+        <div class="zr-kpi" style="--accent:var(--red)">
+          <div class="lbl">အများဆုံး ကြိမ်ရေ</div>
+          <div class="val">${maxN} ကြိမ်</div>
+          <div class="sub">${(buckets[maxN] || 0).toLocaleString('en-US')} လုံး</div>
+        </div>
+        <div class="zr-kpi" style="--accent:var(--orange-2)">
+          <div class="lbl">ပျမ်းမျှ ကြိမ်ရေ</div>
+          <div class="val">${avg.toFixed(2)}</div>
+          <div class="sub">မီတာတစ်လုံးလျှင်</div>
+        </div>
+        <div class="zr-kpi" style="--accent:var(--blue-2)">
+          <div class="lbl">စစ်ထားသော လ</div>
+          <div class="val">${state.months.length}</div>
+          <div class="sub">zero sheet ထဲက လများ</div>
+        </div>
       </div>
 
       <div class="zr-stack">
