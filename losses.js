@@ -3,10 +3,9 @@
   const main = document.querySelector('main');
   if (!nav || !main) return;
 
-  
+
   const CUR = '฿';       
-  const LOSS_WARN = 10;  
-  const LOSS_BAD = 18;    
+
 
   const apiUrl = () => (typeof CONFIG !== 'undefined' ? CONFIG.SCRIPT_URL : window.SCRIPT_URL);
   const apiKey = () => (typeof secretKey !== 'undefined' ? secretKey : window.TOKEN);
@@ -21,10 +20,6 @@
   const money = (n) => (n === null || n === undefined) ? '—' : (n < 0 ? '−' : '') + CUR + f(Math.abs(n), 0);
   const pct = (n) => (n === null || n === undefined) ? '—' : n.toFixed(2) + '%';
 
-  const status = (p) => p === null ? 'na' : p <= LOSS_WARN ? 'ok' : p <= LOSS_BAD ? 'warn' : 'bad';
-  const STATUS_COLOR = { ok: '#5c9740', warn: '#d47b39', bad: '#b3423f', na: '#a89f8b' };
-  const STATUS_TEXT = { ok: 'ကောင်းမွန်', warn: 'သတိထားရန်', bad: 'မြင့်မားနေ', na: '—' };
-
 
   const css = document.createElement('style');
   css.textContent = `
@@ -34,18 +29,11 @@
       border-radius:9px;padding:8px 13px;font-family:'Noto Sans Myanmar',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s}
     #pageLosses .ls-seg button:hover,#pageLosses .ls-act:hover{border-color:var(--gold);color:var(--gold)}
     #pageLosses .ls-seg button.active{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
-    #pageLosses .ls-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:14px}
-    #pageLosses .ls-kpi{position:relative;overflow:hidden;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;
-      padding:14px 16px 14px 20px;box-shadow:var(--shadow-card)}
-    #pageLosses .ls-kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent,var(--gold))}
-    #pageLosses .ls-kpi .lbl{font-size:11.5px;color:var(--text-muted);font-weight:600;letter-spacing:.02em}
-    #pageLosses .ls-kpi .val{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:700;margin-top:6px;color:var(--text);word-break:break-word}
-    #pageLosses .ls-kpi .sub{font-size:11.5px;color:var(--text-faint);margin-top:5px;line-height:1.5}
-    #pageLosses .ls-kpi.hero .val{font-size:30px;color:var(--accent)}
-    @media (min-width:700px){ #pageLosses .ls-kpi.hero{grid-column:span 2} }
-    #pageLosses .ls-insight{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--border);
-      border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:var(--text);box-shadow:0 1px 2px rgba(30,25,12,.04)}
-    #pageLosses .ls-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    #pageLosses .ls-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+    #pageLosses .ls-kpi{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow-card)}
+    #pageLosses .ls-kpi .lbl{font-size:13px;color:var(--text-muted)}
+    #pageLosses .ls-kpi .val{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;margin-top:10px;color:var(--accent,var(--text));word-break:break-word}
+    #pageLosses .ls-kpi .sub{font-size:12.5px;color:var(--text-faint);margin-top:6px;line-height:1.5}
     #pageLosses .ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
     #pageLosses .ls-full{grid-column:1/-1}
     @media (max-width:860px){ #pageLosses .ls-grid{grid-template-columns:1fr} }
@@ -66,12 +54,6 @@
     #pageLosses .ls-table th{text-align:right}
     #pageLosses .ls-table tbody tr:hover td{background:rgba(169,120,31,.07)}
     #pageLosses .ls-table tfoot td{background:var(--blue-bg);font-weight:700;border-top:2px solid var(--border);position:sticky;bottom:0}
-    #pageLosses .ls-badge{display:inline-block;min-width:62px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px}
-    #pageLosses .ls-b-ok{background:#e6f1dc;color:#3f7a2c}
-    #pageLosses .ls-b-warn{background:#fdecd9;color:#b3611f}
-    #pageLosses .ls-b-bad{background:#f8dcda;color:#b3423f}
-    #pageLosses .ls-b-na{background:#eee;color:#888}
-    #pageLosses .ls-chg{font-size:10.5px;margin-left:6px}
     #pageLosses .pos{color:#3f7a2c} #pageLosses .neg{color:#b3423f}
     .ls-tip{position:fixed;z-index:999;pointer-events:none;background:#26241f;color:#fdf8ee;font-family:'IBM Plex Mono',monospace;
       font-size:11.5px;line-height:1.55;padding:7px 10px;border-radius:8px;white-space:pre;opacity:0;transition:opacity .08s;
@@ -79,7 +61,6 @@
     .ls-tip.show{opacity:1}
   `;
   document.head.appendChild(css);
-
 
   const btn = document.createElement('button');
   btn.className = 'tab-btn'; btn.type = 'button'; btn.id = 'tabLosses';
@@ -147,7 +128,6 @@
     if (e.target.closest('[data-tip]')) tip.classList.remove('show');
   });
 
-
   function normalize(raw) {
     return raw.map((r) => {
       const bought = toNum(r.bought), sold = toNum(r.sold);
@@ -163,7 +143,7 @@
 
   async function load(force) {
     if (state.loaded && !force) return;
-    bodyEl.innerHTML = '<div class="state-box"><div class="big"> </div>Losses Data ဖတ်နေပါသည်</div>';
+    bodyEl.innerHTML = '<div class="state-box"><div class="big"></div>Losses Data ဖတ်နေပါသည်</div>';
     try {
       const res = await fetch(`${apiUrl()}?action=losses&key=${encodeURIComponent(apiKey())}`);
       const data = await res.json();
@@ -181,7 +161,7 @@
       render();
     } catch (err) {
       console.error(err);
-      bodyEl.innerHTML = '<div class="state-box error"><div class="big"></div>Network ကို ပြန်စစ်ပေးပါ</div>';
+      bodyEl.innerHTML = '<div class="state-box error"><div class="big">ချိတ်ဆက်၍ မရပါ</div>Networkကို ပြန်စစ်ပေးပါ</div>';
     }
   }
 
@@ -272,7 +252,6 @@
     return legend + s;
   }
 
-  /* ================= Render ================= */
   function render() {
     const rows = visible();
     if (!rows.length) {
@@ -285,39 +264,49 @@
     const tBought = valid.reduce((a, r) => a + r.bought, 0);
     const tLoss = valid.reduce((a, r) => a + r.loss, 0);
     const overall = tBought ? (tLoss / tBought) * 100 : null;
-    const withPct = rows.filter((r) => r.pct !== null);
-    const hi = withPct.reduce((a, r) => (!a || r.pct > a.pct) ? r : a, null);
-    const lo = withPct.reduce((a, r) => (!a || r.pct < a.pct) ? r : a, null);
-    const st = status(overall);
-
     const totals = { bought: sum('bought'), sold: sum('sold'), loss: sum('loss'), paid: sum('paid'), coll: sum('coll'), bal: sum('bal') };
-
-    /* insight */
-    const latest = rows[rows.length - 1];
-    const li = state.all.indexOf(latest);
-    const prev = li > 0 ? state.all[li - 1] : null;
-    let insight = `<b>${esc(latest.month)}</b> — Losses ${pct(latest.pct)}`;
-    if (prev && prev.pct !== null && latest.pct !== null) {
-      const dlt = latest.pct - prev.pct;
-      insight += ` (ယခင်လ ${esc(prev.month)} ထက် ${Math.abs(dlt).toFixed(2)} pts ${dlt > 0 ? '<b class="neg">တက်</b>' : dlt < 0 ? '<b class="pos">ကျ</b>' : 'မပြောင်း'}သည်)`;
-    }
-    insight += ` · အခြေအနေ: <b style="color:${STATUS_COLOR[status(latest.pct)]}">${STATUS_TEXT[status(latest.pct)]}</b>`;
+    const soldPct = tBought ? ((tBought - tLoss) / tBought) * 100 : null;
+    const ratio = totals.paid ? (totals.coll / totals.paid) * 100 : null;
+    const cur = CUR === '฿' ? 'ဘတ်' : 'ကျပ်';
 
     const kpis = `
       <div class="ls-kpis">
-        <div class="ls-kpi hero" style="--accent:${STATUS_COLOR[st]}">
-          <div class="lbl">စုစုပေါင်း Losses %</div>
+        <div class="ls-kpi" style="--accent:var(--red)">
+          <div class="lbl">Losses % စုစုပေါင်း</div>
           <div class="val">${pct(overall)}</div>
-          <div class="sub">${hi ? `အမြင့်ဆုံး: ${esc(hi.month)} (${pct(hi.pct)})<br>အနိမ့်ဆုံး: ${esc(lo.month)} (${pct(lo.pct)})` : ''}</div>
+          <div class="sub">ဝယ်ယူနစ် ${f(tBought)} ထဲက Losses ${f(tLoss)}</div>
         </div>
-        <div class="ls-kpi" style="--accent:#3f5f9e"><div class="lbl">ဝယ်ယူနစ်</div><div class="val">${f(totals.bought)}</div><div class="sub">${rows.length} လ စုစုပေါင်း</div></div>
-        <div class="ls-kpi" style="--accent:#5c9740"><div class="lbl">ရောင်းယူနစ်</div><div class="val">${f(totals.sold)}</div><div class="sub">ဝယ်ယူနစ်၏ ${tBought ? ((valid.reduce((a, r) => a + (r.bought - r.loss), 0) / tBought) * 100).toFixed(1) : '—'}%</div></div>
-        <div class="ls-kpi" style="--accent:#d47b39"><div class="lbl">Losses (ယူနစ်)</div><div class="val">${f(totals.loss)}</div><div class="sub">လတစ်လ ပျမ်းမျှ ${f(totals.loss / rows.length, 0)}</div></div>
-        <div class="ls-kpi" style="--accent:#a24d9c"><div class="lbl">ပေးချေငွေ</div><div class="val">${money(totals.paid)}</div><div class="sub">ဝယ်ယူနစ်အတွက် ပေးချေ</div></div>
-        <div class="ls-kpi" style="--accent:#5c9740"><div class="lbl">ကောက်ခံရငွေ</div><div class="val">${money(totals.coll)}</div><div class="sub">ရောင်းယူနစ်မှ ကောက်ခံ</div></div>
-        <div class="ls-kpi" style="--accent:${totals.bal >= 0 ? '#5c9740' : '#b3423f'}"><div class="lbl">ခြားနားချက် (ကောက်ခံ − ပေးချေ)</div><div class="val ${totals.bal >= 0 ? 'pos' : 'neg'}">${money(totals.bal)}</div><div class="sub">${totals.bal >= 0 ? 'အမြတ်' : 'အရှုံး'}</div></div>
-      </div>
-      <div class="ls-insight"><span class="ls-dot" style="background:${STATUS_COLOR[status(latest.pct)]}"></span><span>${insight}</span></div>`;
+        <div class="ls-kpi" style="--accent:var(--blue-2)">
+          <div class="lbl">ဝယ်ယူနစ် စုစုပေါင်း</div>
+          <div class="val">${f(totals.bought)}</div>
+          <div class="sub">${rows.length} လ</div>
+        </div>
+        <div class="ls-kpi" style="--accent:var(--green-text)">
+          <div class="lbl">ရောင်းယူနစ် စုစုပေါင်း</div>
+          <div class="val">${f(totals.sold)}</div>
+          <div class="sub">ဝယ်ယူနစ်၏ ${soldPct === null ? '—' : soldPct.toFixed(1) + '%'}</div>
+        </div>
+        <div class="ls-kpi" style="--accent:var(--orange-2)">
+          <div class="lbl">Losses စုစုပေါင်း (ယူနစ်)</div>
+          <div class="val">${f(totals.loss)}</div>
+          <div class="sub">လတစ်လ ပျမ်းမျှ ${f(totals.loss / rows.length, 0)}</div>
+        </div>
+        <div class="ls-kpi" style="--accent:var(--pink-2)">
+          <div class="lbl">ပေးချေငွေ စုစုပေါင်း (${cur})</div>
+          <div class="val">${money(totals.paid)}</div>
+          <div class="sub">ဝယ်ယူနစ်အတွက် ပေးချေ</div>
+        </div>
+        <div class="ls-kpi" style="--accent:var(--green-text)">
+          <div class="lbl">ကောက်ခံရငွေ စုစုပေါင်း (${cur})</div>
+          <div class="val">${money(totals.coll)}</div>
+          <div class="sub">ရောင်းယူနစ်မှ ကောက်ခံ</div>
+        </div>
+        <div class="ls-kpi" style="--accent:${totals.bal >= 0 ? 'var(--green-text)' : 'var(--red)'}">
+          <div class="lbl">ခြားနားချက် (ကောက်ခံ − ပေးချေ)</div>
+          <div class="val">${money(totals.bal)}</div>
+          <div class="sub">ကောက်ခံငွေသည် ပေးချေငွေ၏ ${ratio === null ? '—' : ratio.toFixed(1) + '%'}</div>
+        </div>
+      </div>`;
 
     /* charts */
     const labels = rows.map((r) => r.month);
@@ -334,23 +323,13 @@
       series: [{ name: 'Losses (ယူနစ်)', color: '#d47b39', values: rows.map((r) => r.loss) }] });
 
     /* table */
-    const trs = rows.map((r) => {
-      const i = state.all.indexOf(r);
-      const pv = i > 0 ? state.all[i - 1] : null;
-      let chg = '';
-      if (pv && pv.pct !== null && r.pct !== null) {
-        const d = r.pct - pv.pct;
-        if (Math.abs(d) >= 0.005) chg = `<span class="ls-chg ${d > 0 ? 'neg' : 'pos'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(2)}</span>`;
-      }
-      const s2 = status(r.pct);
-      return `<tr>
+    const trs = rows.map((r) => `<tr>
         <td>${esc(r.month)}</td>
         <td>${f(r.bought)}</td><td>${f(r.sold)}</td><td>${f(r.loss)}</td>
-        <td><span class="ls-badge ls-b-${s2}">${pct(r.pct)}</span>${chg}</td>
+        <td>${pct(r.pct)}</td>
         <td>${money(r.paid)}</td><td>${money(r.coll)}</td>
         <td class="${r.bal === null ? '' : r.bal >= 0 ? 'pos' : 'neg'}">${money(r.bal)}</td>
-      </tr>`;
-    }).join('');
+      </tr>`).join('');
 
     const table = `
       <table class="ls-table">
@@ -359,7 +338,7 @@
         <tfoot><tr>
           <td>စုစုပေါင်း</td>
           <td>${f(totals.bought)}</td><td>${f(totals.sold)}</td><td>${f(totals.loss)}</td>
-          <td><span class="ls-badge ls-b-${st}">${pct(overall)}</span></td>
+          <td>${pct(overall)}</td>
           <td>${money(totals.paid)}</td><td>${money(totals.coll)}</td>
           <td class="${totals.bal >= 0 ? 'pos' : 'neg'}">${money(totals.bal)}</td>
         </tr></tfoot>
