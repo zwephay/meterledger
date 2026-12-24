@@ -9,7 +9,7 @@
   const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
   const fmt = (n) => n === null ? '<span class="empty-cell">—</span>' : n.toLocaleString('en-US', { maximumFractionDigits: 3 });
 
-  const isKyat = (code) => String(code).startsWith('15');  
+  const isKyat = (code) => String(code).startsWith('15');
   const money = (n, kyat) => n === null ? fmt(n) : (kyat ? fmt(n) + ' ကျပ်' : '฿' + fmt(n));
 
 
@@ -24,6 +24,38 @@
   }
 
 
+  const css = document.createElement('style');
+  css.textContent = `
+    #pageDaily{position:relative}
+    #pageDaily .dd-wrap{position:relative;flex:1;min-width:0;display:flex}
+    #pageDaily .dd-wrap input{width:100%;padding-right:48px}
+    #pageDaily .dd-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:9px;
+      display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;user-select:none;transition:.15s}
+    #pageDaily .dd-icon:hover{background:rgba(169,120,31,.12)}
+    #pageDaily .dd-cal{position:absolute;left:0;z-index:60;width:300px;max-width:100%;background:var(--card-bg);
+      border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:var(--shadow-card-hover);animation:fadeIn .15s ease}
+    #pageDaily .dd-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+    #pageDaily .dd-head select{flex:1;min-width:0;background:var(--card-bg-2);border:1px solid var(--border);border-radius:8px;
+      padding:7px 6px;font-family:'Noto Sans Myanmar',sans-serif;font-size:13px;color:var(--text);outline:none}
+    #pageDaily .dd-head select:focus{border-color:var(--gold)}
+    #pageDaily .dd-nav{flex-shrink:0;width:32px;height:32px;border:1px solid var(--border);background:var(--card-bg);border-radius:8px;
+      font-size:17px;line-height:1;color:var(--text-muted);cursor:pointer;padding:0}
+    #pageDaily .dd-nav:hover{border-color:var(--gold);color:var(--gold)}
+    #pageDaily .dd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+    #pageDaily .dd-wd{text-align:center;font-size:11.5px;font-weight:600;color:var(--text-faint);padding:4px 0}
+    #pageDaily .dd-day{height:34px;border:1px solid transparent;background:transparent;border-radius:8px;
+      font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text);cursor:pointer;padding:0}
+    #pageDaily .dd-day:hover{background:rgba(169,120,31,.12)}
+    #pageDaily .dd-day.today{border-color:var(--gold);color:var(--gold);font-weight:700}
+    #pageDaily .dd-day.sel{background:linear-gradient(145deg,var(--gold-light),var(--gold));border-color:transparent;color:#fff;font-weight:700}
+    #pageDaily .dd-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft)}
+    #pageDaily .dd-link{border:none;background:transparent;color:var(--gold);font-family:'Noto Sans Myanmar',sans-serif;
+      font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:6px}
+    #pageDaily .dd-link:hover{background:rgba(169,120,31,.1)}
+  `;
+  document.head.appendChild(css);
+
+
   const btn = document.createElement('button');
   btn.className = 'tab-btn'; btn.type = 'button'; btn.id = 'tabDaily';
   btn.textContent = 'နေ့အလိုက် ကောက်ခံရရှိမှု';
@@ -35,9 +67,13 @@
   page.id = 'pageDaily'; page.style.display = 'none';
   page.innerHTML = `
     <div class="search-row">
-      <input id="dailyDate" type="text" autocomplete="off" placeholder="" style="font-family:'IBM Plex Mono',monospace;">
+      <div class="dd-wrap">
+        <input id="dailyDate" type="text" autocomplete="off" placeholder="" style="font-family:'IBM Plex Mono',monospace;">
+        <span class="dd-icon" id="dailyCalIcon" role="button" tabindex="0" aria-label="Calender"></span>
+      </div>
       <button id="dailyGo" type="button"><span>ရှာမည်</span></button>
     </div>
+    <div class="dd-cal" id="dailyCal" style="display:none"></div>
     <div class="hint"></div>
     <div id="dailyState" class="state-box" style="display:none"></div>
     <div class="panel orange" id="dailyPanel" style="display:none">
@@ -52,9 +88,104 @@
   const panel = page.querySelector('#dailyPanel');
   const table = page.querySelector('#dailyTable');
   const head = page.querySelector('#dailyHead');
+  const calEl = page.querySelector('#dailyCal');
+  const calIcon = page.querySelector('#dailyCalIcon');
+  const searchRow = page.querySelector('.search-row');
 
   const t = new Date();
   dateEl.value = `${t.getDate()}/${t.getMonth() + 1}/${t.getFullYear()}`;
+
+
+  const MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+  const WDAYS = ['လာ', 'ဂါ', 'ဟူး', 'ကြာ', 'သော', 'နေ', 'နွေ'];   
+  const view = { y: t.getFullYear(), m: t.getMonth() };
+
+  function renderCal() {
+    const sel = parseDMY(dateEl.value);
+    const now = new Date();
+    const offset = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
+    const dim = new Date(view.y, view.m + 1, 0).getDate();
+
+    const y0 = Math.min(view.y, now.getFullYear() - 8);
+    const y1 = Math.max(view.y, now.getFullYear() + 1);
+    let years = '';
+    for (let y = y1; y >= y0; y--) years += `<option value="${y}"${y === view.y ? ' selected' : ''}>${y}</option>`;
+    const months = MONTHS.map((n, i) => `<option value="${i}"${i === view.m ? ' selected' : ''}>${n}</option>`).join('');
+
+    let cells = WDAYS.map((w) => `<div class="dd-wd">${w}</div>`).join('');
+    for (let i = 0; i < offset; i++) cells += '<span></span>';
+    for (let d = 1; d <= dim; d++) {
+      const isSel = sel && sel.y === view.y && sel.mo === view.m + 1 && sel.d === d;
+      const isToday = now.getFullYear() === view.y && now.getMonth() === view.m && now.getDate() === d;
+      cells += `<button type="button" class="dd-day${isSel ? ' sel' : ''}${isToday ? ' today' : ''}" data-d="${d}">${d}</button>`;
+    }
+
+    calEl.innerHTML = `
+      <div class="dd-head">
+        <button type="button" class="dd-nav" data-nav="-1" aria-label="ယခင်လ">‹</button>
+        <select id="ddMonth">${months}</select>
+        <select id="ddYear">${years}</select>
+        <button type="button" class="dd-nav" data-nav="1" aria-label="နောက်လ">›</button>
+      </div>
+      <div class="dd-grid">${cells}</div>
+      <div class="dd-foot">
+        <button type="button" class="dd-link" data-today="1">ယနေ့</button>
+        <button type="button" class="dd-link" data-close="1">ပိတ်မည်</button>
+      </div>`;
+  }
+
+  function openCal() {
+    const p = parseDMY(dateEl.value);
+    const base = p ? new Date(p.y, p.mo - 1, 1) : new Date();
+    view.y = base.getFullYear(); view.m = base.getMonth();
+    renderCal();
+    calEl.style.top = (searchRow.offsetTop + searchRow.offsetHeight + 6) + 'px';
+    calEl.style.display = 'block';
+  }
+  function closeCal() { calEl.style.display = 'none'; }
+  const calOpen = () => calEl.style.display !== 'none';
+
+  function pickDate(d, mo, y) {
+    dateEl.value = `${d}/${mo}/${y}`;
+    closeCal();
+    run();
+  }
+
+  calIcon.addEventListener('click', () => { calOpen() ? closeCal() : openCal(); });
+  calIcon.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); calOpen() ? closeCal() : openCal(); } });
+  dateEl.addEventListener('click', () => { if (!calOpen()) openCal(); });
+  dateEl.addEventListener('input', () => {
+    const p = parseDMY(dateEl.value);
+    if (p && calOpen()) { view.y = p.y; view.m = p.mo - 1; renderCal(); }
+  });
+
+  calEl.addEventListener('click', (e) => {
+    const nv = e.target.closest('[data-nav]');
+    if (nv) {
+      view.m += Number(nv.dataset.nav);
+      if (view.m < 0) { view.m = 11; view.y--; }
+      if (view.m > 11) { view.m = 0; view.y++; }
+      renderCal();
+      return;
+    }
+    const day = e.target.closest('.dd-day');
+    if (day) { pickDate(Number(day.dataset.d), view.m + 1, view.y); return; }
+    if (e.target.closest('[data-today]')) {
+      const n = new Date();
+      pickDate(n.getDate(), n.getMonth() + 1, n.getFullYear());
+      return;
+    }
+    if (e.target.closest('[data-close]')) closeCal();
+  });
+  calEl.addEventListener('change', (e) => {
+    if (e.target.id === 'ddMonth') { view.m = Number(e.target.value); renderCal(); }
+    if (e.target.id === 'ddYear') { view.y = Number(e.target.value); renderCal(); }
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (calOpen() && !calEl.contains(e.target) && !calIcon.contains(e.target) && e.target !== dateEl) closeCal();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCal(); });
+
 
   btn.addEventListener('click', () => {
     [...main.children].forEach((el) => { el.style.display = el === page ? '' : 'none'; });
@@ -62,7 +193,7 @@
   });
   nav.addEventListener('click', (e) => {
     const b = e.target.closest('.tab-btn');
-    if (b && b !== btn) { page.style.display = 'none'; btn.classList.remove('active'); }
+    if (b && b !== btn) { page.style.display = 'none'; btn.classList.remove('active'); closeCal(); }
   });
 
   function showState(html, isError) {
@@ -72,6 +203,7 @@
   }
 
   async function run() {
+    closeCal();
     const p = parseDMY(dateEl.value);
     if (!p) {
       panel.style.display = 'none';
@@ -94,7 +226,7 @@
         setTimeout(() => document.getElementById('logoutBtn').click(), 1200);
         return;
       }
-      if (data.error) { showState(`<div class="big">⚠ ${esc(data.error)}</div>`, true); return; }
+      if (data.error) { showState(`<div class="big"> ${esc(data.error)}</div>`, true); return; }
 
       const rows = data.rows || [];
       if (!rows.length) {
